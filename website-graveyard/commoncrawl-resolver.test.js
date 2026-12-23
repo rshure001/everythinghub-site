@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lookup, normalizePublicUrl, parseCaptures } from "./commoncrawl-resolver.js";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { lookup, normalizePublicUrl, parseCaptures } = require("./commoncrawl-resolver.js");
 
 const original = "https://example.org/page";
 const capture = {
