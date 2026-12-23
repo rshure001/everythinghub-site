@@ -54,7 +54,8 @@
       result.style.display = "none";
       button.disabled = true;
       status.textContent = "Checking the public archive…";
-      try {\n      const addSection = (title, body) => {
+      try {
+      const addSection = (title, body) => {
         const section = document.createElement("div");
         section.style.marginTop = "14px";
         const heading = document.createElement("strong");
