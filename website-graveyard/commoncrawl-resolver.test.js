@@ -29,8 +29,7 @@ test("parses only exact URL captures with safe WARC coordinates", () => {
   const rows = parseCaptures(
     [JSON.stringify(capture), JSON.stringify({ ...capture, url: "https://other.example/" }),
      JSON.stringify({ ...capture, offset: "-1" }),
-     JSON.stringify({ ...capture, filename: "crawl-data/../secret.warc.gz" })].join("
-"),
+     JSON.stringify({ ...capture, filename: "crawl-data/../secret.warc.gz" })].join("\n"),
     original
   );
   assert.equal(rows.length, 1);
