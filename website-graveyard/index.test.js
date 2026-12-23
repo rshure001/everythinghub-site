@@ -7,6 +7,8 @@ test("finder page contains both archive providers and valid inline JavaScript", 
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.match(html, /archive-resolver\.js/);
   assert.match(html, /commoncrawl-resolver\.js/);
+  assert.match(html, /arquivo-resolver/);
+  assert.match(html, /webarchive\\.org\\.uk/);
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
