@@ -1,0 +1,35 @@
+name: Website Graveyard checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "website-graveyard/**"
+      - ".github/workflows/website-graveyard-checks.yml"
+  push:
+    branches:
+      - "salvage/website-graveyard-inventory"
+    paths:
+      - "website-graveyard/**"
+      - ".github/workflows/website-graveyard-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-graveyard-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolver-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run archive resolver tests
+        run: node --test website-graveyard/archive-resolver.test.js
