@@ -39,6 +39,7 @@
   <p><a href="https://github.com/rshure001/everythinghub-site/tree/salvage/website-graveyard-inventory/website-graveyard">View the salvage inventory and source code</a></p>
 </main>
 <script src="./archive-resolver.js"></script>
+<script src="./commoncrawl-resolver.js"></script>
 <script>
   (() => {
     const form = document.getElementById("lookup-form");
@@ -53,30 +54,66 @@
       result.style.display = "none";
       button.disabled = true;
       status.textContent = "Checking the public archive…";
-      try {
-        const found = await window.EverythingHubArchiveResolver.lookup(input.value);
-        result.style.display = "block";
-        if (!found.available) {
-          result.textContent = "No closest snapshot was returned for this address.";
-          status.textContent = "Archive lookup complete.";
-          return;
-        }
+      const addSection = (title, body) => {
+        const section = document.createElement("div");
+        section.style.marginTop = "14px";
         const heading = document.createElement("strong");
-        heading.textContent = "Archived snapshot found";
+        heading.textContent = title;
         const details = document.createElement("p");
-        details.textContent = "Capture timestamp: " + (found.timestamp || "Not supplied");
-        const link = document.createElement("a");
-        link.href = found.snapshot_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open archived snapshot";
-        result.append(heading, details, link);
-        status.textContent = "Archive lookup complete.";
-      } catch (error) {
-        status.textContent = error && error.message ? error.message : "Archive lookup failed.";
-      } finally {
-        button.disabled = false;
+        details.textContent = body;
+        section.append(heading, details);
+        result.append(section);
+        return section;
+      };
+      result.style.display = "block";
+      const checks = await Promise.allSettled([
+        window.EverythingHubArchiveResolver.lookup(input.value),
+        window.EverythingHubCommonCrawlResolver.lookup(input.value)
+      ]);
+
+      const wayback = checks[0];
+      if (wayback.status === "fulfilled") {
+        if (wayback.value.available) {
+          const section = addSection("Internet Archive", "Capture timestamp: " + (wayback.value.timestamp || "Not supplied"));
+          const link = document.createElement("a");
+          link.href = wayback.value.snapshot_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open archived snapshot";
+          section.append(link);
+        } else {
+          addSection("Internet Archive", "No closest snapshot was returned.");
+        }
+      } else {
+        addSection("Internet Archive", wayback.reason && wayback.reason.message ? wayback.reason.message : "Lookup unavailable.");
       }
+
+      const common = checks[1];
+      if (common.status === "fulfilled") {
+        if (!common.value.available) {
+          addSection("Common Crawl", "No exact-URL capture was found in the latest listed crawl.");
+        } else {
+          const section = addSection("Common Crawl", common.value.captures.length + " capture record(s) in " + common.value.collection + ". These are index records, not replay links.");
+          for (const capture of common.value.captures) {
+            const line = document.createElement("p");
+            line.textContent = capture.timestamp + " · HTTP " + (capture.status || "unknown") + " · " + (capture.mime || "unknown type");
+            const link = document.createElement("a");
+            const endpoint = new URL("https://index.commoncrawl.org/" + encodeURIComponent(common.value.collection) + "-index");
+            endpoint.searchParams.set("url", common.value.original_url);
+            endpoint.searchParams.set("output", "json");
+            endpoint.searchParams.set("limit", "10");
+            link.href = endpoint.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View Common Crawl index records";
+            section.append(line, link);
+          }
+        }
+      } else {
+        addSection("Common Crawl", common.reason && common.reason.message ? common.reason.message : "Lookup unavailable.");
+      }
+      status.textContent = "Archive checks complete. Check rights before any reuse.";
+      button.disabled = false;
     });
   })();
 </script>
