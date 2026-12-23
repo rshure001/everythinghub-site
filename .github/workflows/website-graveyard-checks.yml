@@ -12,6 +12,7 @@ on:
       - "salvage/website-graveyard-inventory"
     paths:
       - "website-graveyard/**"
+      - "index.html"
       - ".github/workflows/website-graveyard-checks.yml"
 
 permissions:
