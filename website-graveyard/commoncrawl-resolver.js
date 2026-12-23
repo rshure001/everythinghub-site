@@ -14,7 +14,7 @@
     return parsed.href;
   }
 
-  async function fetchJson(url, fetchImpl, timeoutMs) {
+  async function fetchJson(url, fetchImpl, timeoutMs, options = {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -25,6 +25,7 @@
         redirect: "error",
         signal: controller.signal
       });
+      if (options.notFoundIsEmpty && response && response.status === 404) return "";
       if (!response.ok) throw new Error("Common Crawl returned HTTP " + response.status + ".");
       return await response.text();
     } finally {
@@ -75,7 +76,7 @@
     query.searchParams.set("url", originalUrl);
     query.searchParams.set("output", "json");
     query.searchParams.set("limit", String(MAX_RESULTS));
-    const capturesText = await fetchJson(query.href, fetchImpl, timeoutMs);
+    const capturesText = await fetchJson(query.href, fetchImpl, timeoutMs, { notFoundIsEmpty: true });
     const captures = parseCaptures(capturesText, originalUrl);
     return {
       available: captures.length > 0,
