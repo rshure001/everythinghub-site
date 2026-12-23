@@ -28,7 +28,7 @@
 <main>
   <div class="eyebrow">Everything Hub · Website Graveyard</div>
   <h1>Find a website’s archived footprint.</h1>
-  <p>Enter a public website address to check whether the Internet Archive has a saved snapshot. This finder checks availability only; it does not copy or republish archived material.</p>
+  <p>Enter a public website address to check the Internet Archive and Common Crawl indexes. This finder returns archive/index references only; it does not copy or republish archived material.</p>
   <form id="lookup-form">
     <input id="site-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.org" aria-label="Public website URL" required>
     <button id="lookup-button" type="submit">Find archive</button>
@@ -54,7 +54,7 @@
       result.style.display = "none";
       button.disabled = true;
       status.textContent = "Checking the public archive…";
-      const addSection = (title, body) => {
+      try {\n      const addSection = (title, body) => {
         const section = document.createElement("div");
         section.style.marginTop = "14px";
         const heading = document.createElement("strong");
