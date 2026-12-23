@@ -25,7 +25,7 @@
     if (typeof fetcher !== "function") throw new Error("Fetch is unavailable in this browser.");
     const endpoint = new URL(API);
     endpoint.searchParams.set("url", url);
-    endpoint.searchParams.set("timestamp", opts.timestamp || ""); 
+    if (opts.timestamp) endpoint.searchParams.set("timestamp", String(opts.timestamp));
     const response = await fetcher(endpoint.href, {
       method: "GET",
       mode: "cors",
