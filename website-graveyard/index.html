@@ -55,49 +55,47 @@
       button.disabled = true;
       status.textContent = "Checking the public archive…";
       try {
-      const addSection = (title, body) => {
-        const section = document.createElement("div");
-        section.style.marginTop = "14px";
-        const heading = document.createElement("strong");
-        heading.textContent = title;
-        const details = document.createElement("p");
-        details.textContent = body;
-        section.append(heading, details);
-        result.append(section);
-        return section;
-      };
-      result.style.display = "block";
-      const checks = await Promise.allSettled([
-        window.EverythingHubArchiveResolver.lookup(input.value),
-        window.EverythingHubCommonCrawlResolver.lookup(input.value)
-      ]);
+        const addSection = (title, body) => {
+          const section = document.createElement("div");
+          section.style.marginTop = "14px";
+          const heading = document.createElement("strong");
+          heading.textContent = title;
+          const details = document.createElement("p");
+          details.textContent = body;
+          section.append(heading, details);
+          result.append(section);
+          return section;
+        };
 
-      const wayback = checks[0];
-      if (wayback.status === "fulfilled") {
-        if (wayback.value.available) {
-          const section = addSection("Internet Archive", "Capture timestamp: " + (wayback.value.timestamp || "Not supplied"));
-          const link = document.createElement("a");
-          link.href = wayback.value.snapshot_url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Open archived snapshot";
-          section.append(link);
+        result.style.display = "block";
+        const checks = await Promise.allSettled([
+          window.EverythingHubArchiveResolver.lookup(input.value),
+          window.EverythingHubCommonCrawlResolver.lookup(input.value)
+        ]);
+
+        const wayback = checks[0];
+        if (wayback.status === "fulfilled") {
+          if (wayback.value.available) {
+            const section = addSection("Internet Archive", "Capture timestamp: " + (wayback.value.timestamp || "Not supplied"));
+            const link = document.createElement("a");
+            link.href = wayback.value.snapshot_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open archived snapshot";
+            section.append(link);
+          } else {
+            addSection("Internet Archive", "No closest snapshot was returned.");
+          }
         } else {
-          addSection("Internet Archive", "No closest snapshot was returned.");
+          addSection("Internet Archive", wayback.reason?.message || "Lookup unavailable.");
         }
-      } else {
-        addSection("Internet Archive", wayback.reason && wayback.reason.message ? wayback.reason.message : "Lookup unavailable.");
-      }
 
-      const common = checks[1];
-      if (common.status === "fulfilled") {
-        if (!common.value.available) {
-          addSection("Common Crawl", "No exact-URL capture was found in the latest listed crawl.");
-        } else {
-          const section = addSection("Common Crawl", common.value.captures.length + " capture record(s) in " + common.value.collection + ". These are index records, not replay links.");
-          for (const capture of common.value.captures) {
-            const line = document.createElement("p");
-            line.textContent = capture.timestamp + " · HTTP " + (capture.status || "unknown") + " · " + (capture.mime || "unknown type");
+        const common = checks[1];
+        if (common.status === "fulfilled") {
+          if (!common.value.available) {
+            addSection("Common Crawl", "No exact-URL capture was found in the latest listed crawl.");
+          } else {
+            const section = addSection("Common Crawl", common.value.captures.length + " capture record(s) in " + common.value.collection + ". These are index records, not replay links.");
             const link = document.createElement("a");
             const endpoint = new URL("https://index.commoncrawl.org/" + encodeURIComponent(common.value.collection) + "-index");
             endpoint.searchParams.set("url", common.value.original_url);
@@ -107,14 +105,17 @@
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.textContent = "View Common Crawl index records";
-            section.append(line, link);
+            section.append(link);
           }
+        } else {
+          addSection("Common Crawl", common.reason?.message || "Lookup unavailable.");
         }
-      } else {
-        addSection("Common Crawl", common.reason && common.reason.message ? common.reason.message : "Lookup unavailable.");
+        status.textContent = "Archive checks complete. Check rights before any reuse.";
+      } catch (error) {
+        status.textContent = error?.message || "The archive lookup could not be completed.";
+      } finally {
+        button.disabled = false;
       }
-      status.textContent = "Archive checks complete. Check rights before any reuse.";
-      button.disabled = false;
     });
   })();
 </script>
