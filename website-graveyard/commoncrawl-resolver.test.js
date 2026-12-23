@@ -66,7 +66,7 @@ test("reports no captures cleanly", async () => {
   assert.deepEqual(result.captures, []);
 });
 
-test("surfaces upstream errors without silently treating them as misses", async () => {
+test("treats a 404 from an exact URL query as no capture", async () => {\n  const fakeFetch = async url => url.endsWith("collinfo.json")\n    ? { ok: true, text: async () => JSON.stringify([{ id: "CC-MAIN-X", "cdx-api": "https://index.commoncrawl.org/CC-MAIN-X-index" }]) }\n    : { ok: false, status: 404, text: async () => "" };\n  const result = await lookup(original, { fetch: fakeFetch });\n  assert.equal(result.available, false);\n  assert.deepEqual(result.captures, []);\n});\n\ntest("surfaces upstream errors without silently treating them as misses", async () => {
   await assert.rejects(
     () => lookup(original, { fetch: async () => ({ ok: false, status: 503 }) }),
     /HTTP 503/
