@@ -43,7 +43,7 @@
       const captures = body.split(/\r?\n/).filter(Boolean).slice(0, LIMIT).flatMap(line => {
         let row;
         try { row = JSON.parse(line); } catch (_) { return []; }
-        if (!row || row.url !== url || !/^\\d{4,14}$/.test(String(row.timestamp || ""))) return [];
+        if (!row || row.url !== url || !/^\d{4,14}$/.test(String(row.timestamp || ""))) return [];
         const timestamp = String(row.timestamp);
         return [{
           url, timestamp, status: String(row.status || ""),
