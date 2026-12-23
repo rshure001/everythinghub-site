@@ -21,7 +21,7 @@
 | [IIPC Awesome Web Archiving](https://github.com/iipc/awesome-web-archiving) | Open-source acquisition, replay, search, discovery, WARC utilities, and public archive datasets. | Select self-hostable components for capture, replay, and archive search. | P0 |
 | [Common Crawl](https://commoncrawl.org/) | Large public web crawls, WARC files, CDX indexes, and columnar indexes. | Seed discovery and broad web-index coverage without crawling every source from scratch. | P0 |
 | [Common Crawl Index](https://index.commoncrawl.org/) | Searchable URL indexes for crawl collections. | Resolve historic URLs and discover archived page captures. | P0 |
-| [Internet Archive Wayback Machine](https://web.archive.org/) | Historical snapshots of public web pages. | Recover public page text and link history where permitted. | P0 |
+| [Internet Archive Wayback Machine](https://web.archive.org/) | Historical snapshots of public web pages. | Check snapshot availability and link to the archive; reuse still requires rights review. | P0 |\n| [Common Crawl CDXJ Index](https://commoncrawl.org/cdxj-index) | Public URL/capture index across Common Crawl collections, including WARC coordinates and capture metadata. | Find independent historic captures and preserve index provenance; do not bulk-query the public index. | P0 |
 | [Dead-Web Index](https://github.com/Crawlora-org/dead-web-index-data) | Reachability labels for a large domain set; listed as CC BY 4.0 in the IIPC catalog. | Prioritize dead/blocked/alive checks and find candidate domains for research. Preserve CC BY 4.0 attribution. | P1 |
 | [Browsertrix](https://github.com/webrecorder/browsertrix) | Self-hostable browser-based web archiving. | Evaluate as an optional capture engine for JavaScript-heavy public pages. | P1 |
 | [pywb](https://github.com/webrecorder/pywb) | Web archive replay and access tooling. | Evaluate for serving WARC captures inside a clearly labeled archive viewer. | P1 |
@@ -60,3 +60,14 @@
 ## Source notes
 
 The IIPC catalog distinguishes self-hostable open-source tools from hosted closed-source providers and lists public WARC/CDX datasets. ArchiveTeam's project ledger distinguishes rescued, partially rescued, endangered, offline, and lost sites. These status labels are discovery signals, not grants of reuse rights.
+
+
+## Current finder behavior
+
+The standalone finder checks two independent public indexes for a URL:
+- Internet Archive Wayback availability API: returns a snapshot link and capture timestamp when available.
+- Common Crawl CDXJ index: resolves the latest listed collection and requests a small, exact-URL result set. It displays capture timestamps and index references; it does not download WARC records or replay page bodies.
+
+The Common Crawl index is rate-limited and asks clients not to overload it. The finder makes one collection-list request and one exact-URL query per user-initiated lookup. No batch mode is implemented. See the [Common Crawl CDXJ documentation](https://commoncrawl.org/cdxj-index) and [index server](https://index.commoncrawl.org/).
+
+All results are discovery metadata only. They do not grant permission to republish content.
