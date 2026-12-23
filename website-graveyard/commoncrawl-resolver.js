@@ -49,9 +49,7 @@
         timestamp: String(item.timestamp || ""),
         status: String(item.status || ""),
         mime: String(item["mime-detected"] || item.mime || ""),
-        filename,
-        offset,
-        length,
+        filename, offset, length,
         digest: String(item.digest || ""),
         source: "Common Crawl"
       };
@@ -89,6 +87,6 @@
   }
 
   const api = { lookup, normalizePublicUrl, parseCaptures };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.EverythingHubCommonCrawlResolver = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
