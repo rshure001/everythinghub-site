@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d24">
+  <title>Website Graveyard — Archive Finder | Everything Hub</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#071d24;color:#effff8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(760px,100%);padding:clamp(22px,5vw,42px);border:1px solid #39ff9a66;border-radius:22px;background:linear-gradient(145deg,#08252c,#0a302b);box-shadow:0 24px 80px #0006}
+    .eyebrow{color:#8ce8b5;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:.65rem 0}
+    p{color:#c6dcd3;line-height:1.6}
+    form{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+    input{flex:1 1 360px;min-width:0;padding:15px 16px;border-radius:12px;border:1px solid #5b9d82;background:#03171d;color:white;font:inherit}
+    button{padding:14px 20px;border:0;border-radius:12px;background:#39ff9a;color:#06251b;font:inherit;font-weight:800;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    #status{min-height:1.7em;color:#f4d28c}
+    #result{display:none;margin-top:18px;padding:18px;border:1px solid #3b806a;border-radius:14px;background:#061e22;overflow-wrap:anywhere}
+    #result a{display:inline-block;margin-top:10px;color:#aaff75;font-weight:750}
+    .note{font-size:.88rem;border-top:1px solid #ffffff22;margin-top:28px;padding-top:18px}
+    a{color:#aaff75}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Everything Hub · Website Graveyard</div>
+  <h1>Find a website’s archived footprint.</h1>
+  <p>Enter a public website address to check whether the Internet Archive has a saved snapshot. This finder checks availability only; it does not copy or republish archived material.</p>
+  <form id="lookup-form">
+    <input id="site-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.org" aria-label="Public website URL" required>
+    <button id="lookup-button" type="submit">Find archive</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="result" aria-live="polite"></section>
+  <p class="note">A saved snapshot does not grant permission to reuse its content. Before anything is imported into Everything Hub, check the original source, rights, privacy, attribution and applicable terms.</p>
+  <p><a href="https://github.com/rshure001/everythinghub-site/tree/salvage/website-graveyard-inventory/website-graveyard">View the salvage inventory and source code</a></p>
+</main>
+<script src="./archive-resolver.js"></script>
+<script>
+  (() => {
+    const form = document.getElementById("lookup-form");
+    const input = document.getElementById("site-url");
+    const button = document.getElementById("lookup-button");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      result.replaceChildren();
+      result.style.display = "none";
+      button.disabled = true;
+      status.textContent = "Checking the public archive…";
+      try {
+        const found = await window.EverythingHubArchiveResolver.lookup(input.value);
+        result.style.display = "block";
+        if (!found.available) {
+          result.textContent = "No closest snapshot was returned for this address.";
+          status.textContent = "Archive lookup complete.";
+          return;
+        }
+        const heading = document.createElement("strong");
+        heading.textContent = "Archived snapshot found";
+        const details = document.createElement("p");
+        details.textContent = "Capture timestamp: " + (found.timestamp || "Not supplied");
+        const link = document.createElement("a");
+        link.href = found.snapshot_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open archived snapshot";
+        result.append(heading, details, link);
+        status.textContent = "Archive lookup complete.";
+      } catch (error) {
+        status.textContent = error && error.message ? error.message : "Archive lookup failed.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  })();
+</script>
+</body>
+</html>
