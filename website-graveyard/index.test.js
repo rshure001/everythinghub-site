@@ -13,3 +13,9 @@ test("finder page contains both archive providers and valid inline JavaScript", 
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new Script(scripts[0]));
 });
+
+test("Everything Hub homepage links to the Website Graveyard finder", () => {
+  const homepage = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(homepage, /href=["']\/website-graveyard\/["']/);
+  assert.match(homepage, /aria-label=["']Find archived websites["']/);
+});
