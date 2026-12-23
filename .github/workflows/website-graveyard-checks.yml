@@ -32,4 +32,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run archive resolver tests
-        run: node --test website-graveyard/archive-resolver.test.js
+        run: node --test website-graveyard/*.test.js
