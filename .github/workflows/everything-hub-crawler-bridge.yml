@@ -1,0 +1,54 @@
+name: Everything Hub crawler bridge
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: everything-hub-crawler-bridge
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch one paced crawler batch
+        env:
+          SUPABASE_URL: https://vdceayvfgkwpgwixrhwi.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::Repository secret SUPABASE_ANON_KEY is not configured."
+            exit 1
+          fi
+          lanes=(business culture general government nature news science sports technology)
+          slot=$(( $(date -u +%s) / 300 ))
+          lane_index=$(( slot % ${#lanes[@]} ))
+          lane="${lanes[$lane_index]}"
+          body=$(printf '{"tentacle":"%s","batch_size":1}' "$lane")
+          for attempt in 1 2 3; do
+            status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+              --max-time 25 --request POST \
+              "$SUPABASE_URL/functions/v1/everything-hub-crawler" \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              --header "Content-Type: application/json" \
+              --data "$body" || true)
+            cat response.json 2>/dev/null || true
+            if [[ "$status" =~ ^2 ]]; then
+              echo "Crawler dispatch accepted for lane=$lane (HTTP $status)."
+              exit 0
+            fi
+            if [[ "$status" =~ ^(429|5[0-9][0-9])$ ]] && [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 10))
+              continue
+            fi
+            echo "::error::Crawler dispatch failed (HTTP ${status:-no-response})."
+            exit 1
+          done
