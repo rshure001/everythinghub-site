@@ -37,6 +37,8 @@
   <section id="result" aria-live="polite"></section>
   <p><a href="https://www.webarchive.org.uk/" target="_blank" rel="noopener noreferrer">Search the UK Web Archive (enter the URL there)</a></p>
   <p><a id="loc-archive-link" href="https://www.loc.gov/web-archives/" target="_blank" rel="noopener noreferrer">Search Library of Congress Web Archives</a> <span class="note">— public URL search and beta playback; some content is restricted or embargoed.</span></p>
+  <p><a id="uk-gov-archive-link" href="https://webarchive.nationalarchives.gov.uk/" target="_blank" rel="noopener noreferrer">Search UK Government Web Archive</a> <span class="note">— opens the permanent timeline for the submitted URL.</span></p>
+  <p><a href="https://www.library.gov.au/discover/what-we-collect/archived-websites" target="_blank" rel="noopener noreferrer">Browse the National Library of Australia Web Archive</a> <span class="note">— search Australian archived websites through Trove.</span></p>
   <p class="note">A saved snapshot does not grant permission to reuse its content. Before anything is imported into Everything Hub, check the original source, rights, privacy, attribution and applicable terms.</p>
   <p><a href="https://github.com/rshure001/everythinghub-site/tree/salvage/website-graveyard-inventory/website-graveyard">View the salvage inventory and source code</a></p>
 </main>
@@ -51,6 +53,7 @@
     const status = document.getElementById("status");
     const result = document.getElementById("result");
     const locLink = document.getElementById("loc-archive-link");
+    const ukGovLink = document.getElementById("uk-gov-archive-link");
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -59,6 +62,7 @@
       button.disabled = true;
       status.textContent = "Checking the public archive…";
       try { const loc = new URL("https://webarchive-beta.loc.gov/playback-services/general/"); loc.searchParams.set("url", input.value.trim()); loc.searchParams.set("matchType", "prefix"); locLink.href = loc.href; } catch (_) { locLink.href = "https://www.loc.gov/web-archives/"; }
+      try { const original = new URL(input.value.trim()); if (!["http:","https:"].includes(original.protocol) || original.username || original.password) throw new Error("invalid"); ukGovLink.href = "https://webarchive.nationalarchives.gov.uk/ukgwa/timeline/" + original.href; } catch (_) { ukGovLink.href = "https://webarchive.nationalarchives.gov.uk/"; }
       try {
         const addSection = (title, body) => {
           const section = document.createElement("div");
