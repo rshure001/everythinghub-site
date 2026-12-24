@@ -531,10 +531,25 @@
       }
     }
 
-    const allCandidateIds = [...(candidateShardIds || new Set())].sort((a, b) => a - b);
+    const allCandidateIds = [...(candidateShardIds || new Set())];
     const totalCandidateShardCount = allCandidateIds.length;
     const totalCandidatePageCount = allCandidateIds.reduce((sum, id) => sum + manifest.shards[id].pages, 0);
-    const selectedIds = allCandidateIds.slice(0, 48);
+    // When a broad term spans many shards, selecting the first 48 shard IDs
+    // biases results toward the beginning of the catalog. Rank candidate
+    // shards by the query-index posting counts instead, then restore numeric
+    // order for deterministic, efficient downloads.
+    const shardRelevance = new Map(allCandidateIds.map(id => [id, 0]));
+    for (const term of terms) {
+      const postings = indexByPrefix.get(prefixByTerm.get(term))?.[term];
+      if (!Array.isArray(postings)) continue;
+      for (const [id, count] of postings) {
+        if (shardRelevance.has(id)) shardRelevance.set(id, shardRelevance.get(id) + count);
+      }
+    }
+    const selectedIds = allCandidateIds
+      .sort((a, b) => shardRelevance.get(b) - shardRelevance.get(a) || a - b)
+      .slice(0, 48)
+      .sort((a, b) => a - b);
     const pages = [];
     const seenUrls = new Set();
     const onProgress = typeof options.onProgress === "function" ? options.onProgress : null;
