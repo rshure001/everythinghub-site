@@ -12000,7 +12000,7 @@ const EH_SUPABASE_URL='https://vdceayvfgkwpgwixrhwi.supabase.co';
 const EH_PUBLIC_KEY='sb_publishable_XlIsACWhtVS1jVODWYGTpg_GMs8v3vJ';
 const modeNames={web:'the web',news:'News',images:'Images',videos:'Videos',shopping:'Shopping',places:'Places',business:'Business',research:'Research'};
 let selectedMode=new URLSearchParams(location.search).get('mode')||'web';let searchRequestId=0;
-function setSelectedMode(mode){selectedMode=modeNames[mode]?mode:'web';input.placeholder='Search '+modeNames[selectedMode]+'…';document.querySelectorAll('.tile').forEach(tile=>tile.classList.toggle('selected',new URL(tile.href).searchParams.get('mode')===selectedMode));}
+function setSelectedMode(mode){selectedMode=modeNames[mode]?mode:'web';input.placeholder='Search '+modeNames[selectedMode]+'…';document.querySelectorAll('.tile').forEach(tile=>tile.classList.toggle('selected',new URL(tile.href).searchParams.get('mode')===selectedMode));document.querySelectorAll('.eh-mode').forEach(button=>button.classList.toggle('active',button.dataset.mode===selectedMode));}
 document.querySelectorAll('.tile').forEach(tile=>tile.addEventListener('click',event=>{event.preventDefault();setSelectedMode(new URL(tile.href).searchParams.get('mode')||'web');input.focus();}));
 document.querySelectorAll('.eh-mode').forEach(button=>button.addEventListener('click',()=>{setSelectedMode(button.dataset.mode);document.querySelectorAll('.eh-mode').forEach(b=>b.classList.toggle('active',b===button));input.focus();if(input.value.trim())form.requestSubmit();}));
 document.querySelectorAll('.eh-suggestions button[data-query]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.query;form.requestSubmit();}));
@@ -12379,5 +12379,15 @@ main{width:min(1440px,calc(100% - 24px))!important;margin:0 auto 42px!important}
  .hero-live-search input{font-size:14px!important}
  .eh-search-workspace{margin:8px 8px 0!important}
 }
+/* Remove legacy white search panels; keep the category bar and results on the dark homepage. */
+.eh-search-workspace,.eh-compact-search,.eh-results{background:transparent!important;color:#effff6!important;border:0!important;box-shadow:none!important}
+.eh-search-workspace{padding:0 12px 10px!important}
+.eh-modebar{border:0!important;border-bottom:1px solid #20ff9a66!important}
+.eh-mode{background:#061820!important;color:#dfffee!important;border:1px solid #237b59!important;border-radius:10px!important}
+.eh-mode.active,.eh-mode:hover{background:linear-gradient(135deg,#125c43,#0b302b)!important;color:#caff9c!important;border-color:#aaff75!important;box-shadow:0 0 12px #00ff9930!important}
+.eh-results,.eh-results .result,.eh-results .eh-welcome{background:transparent!important;color:#effff6!important}
+.eh-results .eh-welcome strong{color:#effff6!important}
+.eh-results .eh-welcome span{color:#9bcdb6!important}
+@media(max-width:680px){.eh-search-workspace{padding:0 8px 8px!important}}
 </style>
 </body></html>
