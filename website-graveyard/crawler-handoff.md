@@ -6,6 +6,20 @@ The crawler repository currently has a repository-size quota blocker, so this
 contract stays in the website branch until the crawler can accept a normal
 reviewed change.
 
+## Metadata staging bridge
+
+`crawler-review-bridge.js` converts Wayback, Arquivo.pt, and Common Crawl
+lookup metadata into a normalized staging record. Its tests are in
+`crawler-review-bridge.test.js`. The bridge validates public HTTP/HTTPS URLs,
+normalizes capture timestamps, and deduplicates capture identities.
+
+Every output remains `rights_status: unverified`, `review_status: pending`,
+`staging_status: held_for_rights_review`, with both fetch and publication
+authorization false. It does not download archive bodies, write to a crawler
+queue, or grant permission. Common Crawl records retain WARC coordinates as
+metadata and intentionally have no fabricated replay URL. This is a staging
+adapter only; crawler-side acceptance still requires the review gates below.
+
 ## Reuse the crawler's existing gates
 
 The crawler already has:
