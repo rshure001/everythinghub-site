@@ -731,6 +731,43 @@ main,.hero,.dashboard,.eh-search-workspace,.eh-compact-search,.discover-feed,.li
  footer{padding:16px 10px!important}
 }
 </style>
+<style id="captain-visual-qa">
+/* CAPTAIN'S VISUAL QA — remove duplicated catalog controls and keep the discovery area dark. */
+.featured-catalog{display:none!important}
+.divisions{display:none!important}
+.eh-search-workspace,.eh-compact-search,.eh-results,#results{
+  background:#04131b!important;color:#eafff3!important;border-color:#164b3b!important;
+  box-shadow:none!important
+}
+.eh-search-heading h2,.eh-welcome strong{color:#effff6!important}
+.eh-search-heading p,.eh-welcome,.eh-welcome span{color:#a9cdbb!important}
+.eh-modebar{background:#04131b!important;border-color:#176448!important}
+.eh-mode{background:#061a21!important;color:#d9f5e7!important;border-color:#176448!important}
+.eh-mode.active,.eh-mode:hover{background:#0c3a2d!important;color:#caff9c!important;border-color:#65e98b!important}
+#results .result{background:transparent!important;border-color:#174d3e!important}
+#results .result-copy>a{color:#9fe9b8!important}
+#results .result-copy p,#results .source,#results .result-count{color:#a9cdbb!important}
+.discover-feed{
+  background:linear-gradient(145deg,#061923,#020b12 82%)!important;
+  color:#effff6!important;border:1px solid #176448!important;
+  border-radius:16px!important;box-shadow:0 0 18px #00ff9915!important
+}
+.discover-header h2,.discover-card h3{color:#effff6!important}
+.discover-header p,.discover-footer,.discover-meta{color:#a9cdbb!important}
+.discover-topic{background:#071c24!important;color:#dfffee!important;border-color:#1c7052!important}
+.discover-topic.active{background:#0b3b2d!important;color:#caff9c!important;border-color:#65e98b!important}
+.discover-card{background:#071923!important;color:#effff6!important;border-color:#1b6049!important}
+.discover-card-body{background:#071923!important}
+.discover-source{color:#c5f3d4!important}
+.discover-loading,.discover-empty{
+  background:#071923!important;color:#b9d8ca!important;border:1px solid #1b6049!important
+}
+.discover-refresh{background:#0b3b2d!important;color:#caff9c!important;border-color:#65e98b!important}
+@media(max-width:700px){
+ .discover-feed{margin:10px 0 22px!important;padding:18px 12px!important}
+ .discover-grid{grid-template-columns:1fr!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
