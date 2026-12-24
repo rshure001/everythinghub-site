@@ -11,6 +11,7 @@ on:
     branches:
       - "salvage/website-graveyard-inventory"
       - "feature/archive-sources-expansion"
+      - "feature/national-archive-discovery"
     paths:
       - "website-graveyard/**"
       - "index.html"
