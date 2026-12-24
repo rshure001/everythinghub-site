@@ -9,6 +9,8 @@ test("finder page contains both archive providers and valid inline JavaScript", 
   assert.match(html, /commoncrawl-resolver\.js/);
   assert.match(html, /arquivo-resolver/);
   assert.match(html, /webarchive\.org\.uk/);
+  assert.match(html, /loc-archive-link/);
+  assert.match(html, /webarchive-beta\.loc\.gov/);
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
