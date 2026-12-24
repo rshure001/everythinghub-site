@@ -38,7 +38,7 @@ async function verifyViewport(name, viewport) {
       const results = document.querySelector('#results');
       return results && (results.querySelector('.result-count') ||
         /temporarily unavailable|No web results found|No web results/i.test(results.innerText));
-    }, { timeout: 60000 });
+    }, null, { timeout: 60000 });
 
     const outcome = await page.locator('#results').evaluate(el => ({
       count: el.querySelectorAll('.result').length,
