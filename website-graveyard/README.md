@@ -21,7 +21,8 @@
 | [IIPC Awesome Web Archiving](https://github.com/iipc/awesome-web-archiving) | Open-source acquisition, replay, search, discovery, WARC utilities, and public archive datasets. | Select self-hostable components for capture, replay, and archive search. | P0 |
 | [Common Crawl](https://commoncrawl.org/) | Large public web crawls, WARC files, CDX indexes, and columnar indexes. | Seed discovery and broad web-index coverage without crawling every source from scratch. | P0 |
 | [Common Crawl Index](https://index.commoncrawl.org/) | Searchable URL indexes for crawl collections. | Resolve historic URLs and discover archived page captures. | P0 |
-| [Internet Archive Wayback Machine](https://web.archive.org/) | Historical snapshots of public web pages. | Check snapshot availability and link to the archive; reuse still requires rights review. | P0 |\n| [Common Crawl CDXJ Index](https://commoncrawl.org/cdxj-index) | Public URL/capture index across Common Crawl collections, including WARC coordinates and capture metadata. | Find independent historic captures and preserve index provenance; do not bulk-query the public index. | P0 |
+| [Internet Archive Wayback Machine](https://web.archive.org/) | Historical snapshots of public web pages. | Check snapshot availability and link to the archive; reuse still requires rights review. | P0 |
+| [Common Crawl CDXJ Index](https://commoncrawl.org/cdxj-index) | Public URL/capture index across Common Crawl collections, including WARC coordinates and capture metadata. | Find independent historic captures and preserve index provenance; do not bulk-query the public index. | P0 |
 | [Dead-Web Index](https://github.com/Crawlora-org/dead-web-index-data) | Reachability labels for a large domain set; listed as CC BY 4.0 in the IIPC catalog. | Prioritize dead/blocked/alive checks and find candidate domains for research. Preserve CC BY 4.0 attribution. | P1 |
 | [Browsertrix](https://github.com/webrecorder/browsertrix) | Self-hostable browser-based web archiving. | Evaluate as an optional capture engine for JavaScript-heavy public pages. | P1 |
 | [pywb](https://github.com/webrecorder/pywb) | Web archive replay and access tooling. | Evaluate for serving WARC captures inside a clearly labeled archive viewer. | P1 |
@@ -64,10 +65,13 @@ The IIPC catalog distinguishes self-hostable open-source tools from hosted close
 
 ## Current finder behavior
 
-The standalone finder checks two independent public indexes for a URL:
+The standalone finder checks three independent public archive indexes for a URL:
 - Internet Archive Wayback availability API: returns a snapshot link and capture timestamp when available.
 - Common Crawl CDXJ index: resolves the latest listed collection and requests a small, exact-URL result set. It displays capture timestamps and index references; it does not download WARC records or replay page bodies.
+- Arquivo.pt CDX API: requests up to five exact-URL capture records and links to the archive replay. Arquivo.pt provides an additional archive perspective, with particularly strong coverage of Portuguese-language web history.
 
-The Common Crawl index is rate-limited and asks clients not to overload it. The finder makes one collection-list request and one exact-URL query per user-initiated lookup. No batch mode is implemented. See the [Common Crawl CDXJ documentation](https://commoncrawl.org/cdxj-index) and [index server](https://index.commoncrawl.org/).
+The finder also links to the UK Web Archive as a separate manual search destination; it does not automate that site's search.
+
+The Common Crawl index is rate-limited and asks clients not to overload it. The finder makes one collection-list request and one exact-URL query per user-initiated lookup. Arquivo.pt lookups are likewise bounded to five exact-URL results. No batch mode is implemented. See the [Common Crawl CDXJ documentation](https://commoncrawl.org/cdxj-index) and [index server](https://index.commoncrawl.org/).
 
 All results are discovery metadata only. They do not grant permission to republish content.
