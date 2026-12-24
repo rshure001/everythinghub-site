@@ -22,6 +22,9 @@
 | [Common Crawl](https://commoncrawl.org/) | Large public web crawls, WARC files, CDX indexes, and columnar indexes. | Seed discovery and broad web-index coverage without crawling every source from scratch. | P0 |
 | [Common Crawl Index](https://index.commoncrawl.org/) | Searchable URL indexes for crawl collections. | Resolve historic URLs and discover archived page captures. | P0 |
 | [Internet Archive Wayback Machine](https://web.archive.org/) | Historical snapshots of public web pages. | Check snapshot availability and link to the archive; reuse still requires rights review. | P0 |
+| [Library of Congress Web Archives](https://www.loc.gov/web-archives/) | Thematic and event-based collections with URL search and a beta playback service. | Search by URL and link researchers to available captures; respect embargoes and onsite-only restrictions. | P1 |
+| [UK Government Web Archive](https://webarchive.nationalarchives.gov.uk/) | Preserved UK government websites and URL-based replay. | Find historical public-service pages and government reference material. | P1 |
+| [National Library of Australia — Web Archive](https://webarchive.nla.gov.au/) | Australian web history and archived collections. | Discover Australian public-interest and institutional web records. | P1 |
 | [Common Crawl CDXJ Index](https://commoncrawl.org/cdxj-index) | Public URL/capture index across Common Crawl collections, including WARC coordinates and capture metadata. | Find independent historic captures and preserve index provenance; do not bulk-query the public index. | P0 |
 | [Dead-Web Index](https://github.com/Crawlora-org/dead-web-index-data) | Reachability labels for a large domain set; listed as CC BY 4.0 in the IIPC catalog. | Prioritize dead/blocked/alive checks and find candidate domains for research. Preserve CC BY 4.0 attribution. | P1 |
 | [Browsertrix](https://github.com/webrecorder/browsertrix) | Self-hostable browser-based web archiving. | Evaluate as an optional capture engine for JavaScript-heavy public pages. | P1 |
@@ -70,7 +73,7 @@ The standalone finder checks three independent public archive indexes for a URL:
 - Common Crawl CDXJ index: resolves the latest listed collection and requests a small, exact-URL result set. It displays capture timestamps and index references; it does not download WARC records or replay page bodies.
 - Arquivo.pt CDX API: requests up to five exact-URL capture records and links to the archive replay. Arquivo.pt provides an additional archive perspective, with particularly strong coverage of Portuguese-language web history.
 
-The finder also links to the UK Web Archive as a separate manual search destination; it does not automate that site's search.
+The finder also links to the UK Web Archive and Library of Congress Web Archives. The Library of Congress link is updated with the submitted URL and opens its documented beta URL-search endpoint; availability varies because of embargoes and permissions. The UK link remains a separate manual search destination. The former Memento Time Travel aggregator was discontinued in 2025; the Memento protocol documentation remains useful, but its old aggregator API is not treated as an active source.
 
 The Common Crawl index is rate-limited and asks clients not to overload it. The finder makes one collection-list request and one exact-URL query per user-initiated lookup. Arquivo.pt lookups are likewise bounded to five exact-URL results. No batch mode is implemented. See the [Common Crawl CDXJ documentation](https://commoncrawl.org/cdxj-index) and [index server](https://index.commoncrawl.org/).
 
