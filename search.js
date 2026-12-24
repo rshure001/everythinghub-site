@@ -514,9 +514,21 @@
         previous = pair[0];
         ids.add(pair[0]);
       }
+      // Prefer the precise AND intersection when it exists. If the terms
+      // never co-occur in the same page shard, fall back to the union so the
+      // ranker can still return pages matching any query term.
       candidateShardIds = candidateShardIds === null
         ? ids : new Set([...candidateShardIds].filter(id => ids.has(id)));
-      if (!candidateShardIds.size) break;
+      if (!candidateShardIds.size) {
+        candidateShardIds = new Set();
+        for (const token of terms) {
+          const tokenPostings = indexByPrefix.get(prefixByTerm.get(token))?.[token];
+          if (Array.isArray(tokenPostings)) {
+            for (const pair of tokenPostings) candidateShardIds.add(pair[0]);
+          }
+        }
+        break;
+      }
     }
 
     const allCandidateIds = [...(candidateShardIds || new Set())].sort((a, b) => a - b);
