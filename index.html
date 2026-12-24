@@ -12379,6 +12379,12 @@ main{width:min(1440px,calc(100% - 24px))!important;margin:0 auto 42px!important}
  .hero-live-search input{font-size:14px!important}
  .eh-search-workspace{margin:8px 8px 0!important}
 }
+/* Search bar finish: make the live search itself unmistakably emerald, not a pale field with only a green outline. */
+.hero-live-search{background:linear-gradient(100deg,#063c2b,#087a43 58%,#0b9b4c)!important;border:2px solid #aaff68!important;box-shadow:0 0 0 3px #49ff6a30,0 0 24px #38ff6380,inset 0 1px 0 #ffffff24!important}
+.hero-live-search input{color:#ffffff!important;caret-color:#baff70!important}
+.hero-live-search input::placeholder{color:#d0f5dd!important;opacity:1!important}
+.hero-live-search button{background:linear-gradient(135deg,#baff52,#58f02e)!important;color:#062312!important;border:1px solid #d5ff9b!important;box-shadow:0 0 12px #8cff4b55,inset 0 1px 0 #ffffff88!important}
+.hero-live-search button:hover{filter:brightness(1.08)}
 /* Remove legacy white search panels; keep the category bar and results on the dark homepage. */
 .eh-search-workspace,.eh-compact-search,.eh-results{background:transparent!important;color:#effff6!important;border:0!important;box-shadow:none!important}
 .eh-search-workspace{padding:0 12px 10px!important}
