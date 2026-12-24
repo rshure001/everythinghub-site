@@ -4,9 +4,12 @@ const siteUrl = process.env.SITE_URL || 'https://everythinghub.ink/';
 const query = process.env.SEARCH_QUERY || 'Las Vegas';
 const browser = await chromium.launch({ headless: true });
 const failures = [];
+const browserDiagnostics = [];
 
 async function verifyViewport(name, viewport) {
   const page = await browser.newPage({ viewport });
+  page.on('pageerror', error => browserDiagnostics.push(`${name} pageerror: ${error.message}`));
+  page.on('console', message => { if (message.type() === 'error') browserDiagnostics.push(`${name} console: ${message.text()}`); });
   page.setDefaultTimeout(15000);
   try {
     const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -56,6 +59,26 @@ async function verifyViewport(name, viewport) {
     console.log(`PASS ${name}: homepage loaded, emerald search bar visible, query "${query}" returned ${outcome.count} result cards. ${outcome.summary}`);
   } catch (error) {
     failures.push(`${name}: ${error.message}`);
+    const engineDiagnostic = await page.evaluate(async queryText => {
+      try {
+        const engine = await window.EverythingHubSearch.create({
+          manifestUrl: 'https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/manifest.json',
+          query: queryText, maxParallel: 4
+        });
+        return {
+          transport: engine.transport, pageCount: engine.pageCount,
+          candidatePageCount: engine.candidatePageCount,
+          selectedShardCount: engine.selectedShardCount,
+          totalCandidateShardCount: engine.totalCandidateShardCount,
+          totalCandidatePageCount: engine.totalCandidatePageCount,
+          candidateTruncated: engine.candidateTruncated,
+          matches: engine.search(queryText, { limit: 10 }).map(x => ({title:x.title,url:x.url,score:x.score}))
+        };
+      } catch (diagnosticError) {
+        return { engineError: diagnosticError?.stack || diagnosticError?.message || String(diagnosticError) };
+      }
+    }, query).catch(diagnosticError => ({ evaluateError: diagnosticError.message }));
+    console.error(`DIAGNOSTIC ${name}: ${JSON.stringify(engineDiagnostic)}`);
     await page.screenshot({ path: `failure-${name}.png`, fullPage: true }).catch(() => {});
     console.error(`FAIL ${name}: ${error.message}`);
   } finally {
@@ -71,6 +94,7 @@ try {
 }
 
 if (failures.length) {
+  console.error(browserDiagnostics.join('\n'));
   console.error(failures.join('\n'));
   process.exit(1);
 }
