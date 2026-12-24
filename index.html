@@ -12445,3 +12445,28 @@ html,body{background:#020811!important;color:#effff6!important}main{background:t
 .eh-modebar,.search-tabs{background:transparent!important}.hero-art-wrap{background:transparent!important;border:0!important;box-shadow:none!important}.approved-master-art{border:0!important;box-shadow:none!important}
 </style>
 </body></html>
+<style id="everythinghub-remove-remaining-white-panels">
+/* One consistent dark Google-like surface across every homepage discovery area. */
+html,body,main{background-color:#020811!important}
+.discover-feed,.discover-grid,.discover-card,.discover-card-body,.discover-topic,
+.live-media,.live-media-block,.live-media-grid,.live-media-card,
+.dashboard,.dashboard-grid,.dashboard-card,.news-card,
+.eh-search-workspace,.eh-compact-search,.eh-results,.eh-results .result,
+.gallery,.gallery-grid,.media-card,.video-grid,.video-card,
+#discoverCards,#homeLiveImages,#homeLiveVideos{
+ background:linear-gradient(145deg,#061923,#031019)!important;
+ color:#eafff3!important;border-color:#1b9a69!important;box-shadow:none!important;
+}
+.discover-card h3,.discover-card p,.discover-meta,.discover-footer,
+.live-media-card h3,.live-media-card p,.dashboard-card h3,.dashboard-card p,
+.news-card h3,.news-card p{color:#d8f5e6!important}
+.discover-card a,.live-media-card a,.dashboard-card a,.news-card a{color:#9fe9b8!important}
+.discover-image,.live-media-card img,.media-card img{border:0!important;box-shadow:none!important}
+.discover-refresh,.discover-retry,.discover-topic,.live-media button,.dashboard button{
+ background:#073b2c!important;color:#caff9d!important;border:1px solid #35d879!important;
+}
+@media(max-width:680px){
+ .discover-grid,.live-media-grid,.dashboard-grid,.gallery-grid,.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .discover-card,.live-media-card,.dashboard-card,.news-card{min-width:0!important;overflow:hidden!important}
+}
+</style>
