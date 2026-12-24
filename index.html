@@ -768,6 +768,14 @@ main,.hero,.dashboard,.eh-search-workspace,.eh-compact-search,.discover-feed,.li
  .discover-grid{grid-template-columns:1fr!important}
 }
 </style>
+
+<style id="captain-artwork-edge-cleanup">
+/* Keep the approved artwork and the functional search below it; remove only the stray white frame lines. */
+.hero,.hero-art-wrap,.approved-master-art{border:0!important;outline:0!important;box-shadow:none!important}
+.hero{background:transparent!important}
+.hero-art-wrap{overflow:hidden!important;background:transparent!important}
+.approved-master-art{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important}
+</style>
 </head>
 <body>
 <header class="topbar">
