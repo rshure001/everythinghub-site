@@ -12417,4 +12417,23 @@ form.hero-live-search button:hover,.hero-live-search button:hover{filter:brightn
 .eh-search-workspace,.eh-compact-search,.eh-results{background:transparent!important;color:#effff6!important}
 </style>
 
+<script id="everythinghub-force-emerald-search">
+(function(){
+  const apply=function(){
+    const form=document.querySelector('form#search.hero-live-search');
+    if(!form)return;
+    form.style.setProperty('background','linear-gradient(100deg,#063c2b,#087a43 58%,#0b9b4c)','important');
+    form.style.setProperty('border','2px solid #aaff68','important');
+    form.style.setProperty('box-shadow','0 0 0 3px #49ff6a30,0 0 24px #38ff6380,inset 0 1px 0 #ffffff24','important');
+    const input=form.querySelector('input');
+    if(input){input.style.setProperty('color','#fff','important');input.style.setProperty('background','transparent','important');input.style.setProperty('caret-color','#baff70','important');}
+    const button=form.querySelector('button');
+    if(button){button.style.setProperty('background','linear-gradient(135deg,#baff52,#58f02e)','important');button.style.setProperty('color','#062312','important');button.style.setProperty('border','1px solid #d5ff9b','important');}
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
+  const observer=new MutationObserver(apply);
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+  window.addEventListener('pageshow',apply);
+})();
+</script>
 </body></html>
