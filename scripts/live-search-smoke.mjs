@@ -24,7 +24,7 @@ async function verifyViewport(name, viewport) {
       const inputCss = getComputedStyle(el.querySelector('input'));
       return { className: el.className, backgroundImage: css.backgroundImage, backgroundColor: css.backgroundColor, inputColor: inputCss.color, buttonText: el.querySelector('button')?.textContent?.trim(), pageTitle: document.title, pageUrl: location.href };
     });
-    if (!String(style.className).split(/\\s+/).includes('hero-live-search') || (!style.backgroundImage.includes('linear-gradient') && !style.backgroundColor.includes('rgb(8, 122, 67)'))) {
+    if (!String(style.className).split(/\s+/).includes('hero-live-search') || (!style.backgroundImage.includes('linear-gradient') && !style.backgroundColor.includes('rgb(8, 122, 67)'))) {
       throw new Error(`Search bar is not rendering its emerald gradient: ${JSON.stringify(style)}`);
     }
 
