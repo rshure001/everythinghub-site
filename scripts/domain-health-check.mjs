@@ -14,7 +14,8 @@ async function resolveWith(resolver, name, type) {
   return (data.Answer || []).map(record => record.data);
 }
 
-let failed = false;\nlet dnsMismatch = false;
+let failed = false;
+let dnsMismatch = false;
 for (const resolver of resolvers) {
   console.log(`\\n[${resolver.name}]`);
   for (const domain of domains) {
