@@ -12184,21 +12184,10 @@ async function getEverythingHubSearchEngine(query){
 }
 async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  const lanes={web:null,news:'news',images:'general',videos:'general',shopping:'business',places:'culture',business:'business',research:'science'};
- const [engineResult,catalogResult]=await Promise.allSettled([
-  getEverythingHubSearchEngine(query),
-  (async()=>{
-   const u=new URL(functionEndpoint('everything-hub-catalog-search'));
-   u.searchParams.set('q',query);u.searchParams.set('limit','20');u.searchParams.set('offset',String(offset));
-   if(lanes[mode])u.searchParams.set('tentacle',lanes[mode]);
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw Error('Catalog preview route '+response.status);
-   return await response.json();
-  })()
- ]);
- // A failed or unavailable static-index fetch must not block the independent public search fallback.
- const engine=engineResult.status==='fulfilled'?engineResult.value:null;
+ const engine=await getEverythingHubSearchEngine(query);
  const all=engine?engine.search(query,{limit:50,lane:lanes[mode]||null}):[];
- let results=all.slice(offset,offset+20),count=all.length,indexedPages=engine?.candidatePageCount||0,hasMore=offset+20<all.length;
+ const results=all.slice(offset,offset+20);
+ const count=all.length;
  const indexScan=engine?{
   candidateShardCount:engine.selectedShardCount||0,
   totalCandidateShardCount:engine.totalCandidateShardCount||0,
@@ -12206,28 +12195,14 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
   totalCandidatePageCount:engine.totalCandidatePageCount||0,
   candidateTruncated:Boolean(engine.candidateTruncated)
  }:null;
- let source='Everything Hub verified public crawler index';
- if(!all.length&&offset===0&&!['images','videos','news'].includes(mode)){
-  try{
-   const hints={web:'',shopping:' shopping products',places:' places maps',business:' companies businesses',research:' research studies papers'};
-   const u=new URL(functionEndpoint('everything-hub-independent-search'));
-   u.searchParams.set('q',query+(hints[mode]||''));
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(response.ok){
-    const data=await response.json();
-    results=(data.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:mode,source:x.source||data.provider||'Bing RSS',origin:'Bing RSS independent fallback',score:0}));
-    count=Number(data.count)||results.length;
-    indexedPages=0;
-    hasMore=false;
-    if(results.length)source='Bing RSS independent fallback';
-   }
-  }catch(_){}
- }
  return {
   results,
-  catalogResults:catalogResult.status==='fulfilled'&&Array.isArray(catalogResult.value.catalogResults)?catalogResult.value.catalogResults:[],
-  count,totalMatches:count,indexedPages,hasMore,
-  source,indexUpdatedAt:engine?.updatedAt||null,indexTransport:engine?.transport||'unavailable',
+  catalogResults:[],
+  count,totalMatches:count,indexedPages:engine?.candidatePageCount||0,
+  hasMore:offset+20<all.length,
+  source:'Everything Hub verified public crawler index',
+  indexUpdatedAt:engine?.updatedAt||null,
+  indexTransport:engine?.transport||'unavailable',
   indexScan
  };
 }
