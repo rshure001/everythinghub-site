@@ -1,0 +1,27 @@
+name: Everything Hub DNS and HTTPS diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: everything-hub-dns-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  public-dns-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out Everything Hub
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check public DNS and HTTPS
+        run: node scripts/domain-health-check.mjs
