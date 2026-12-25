@@ -12186,7 +12186,7 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  const lanes={web:null,news:'news',images:'general',videos:'general',shopping:'business',places:'culture',business:'business',research:'science'};
  const engine=await getEverythingHubSearchEngine(query);
  const all=engine?engine.search(query,{limit:50,lane:lanes[mode]||null}):[];
- const results=all.slice(offset,offset+20);
+ const results=all.slice(offset,offset+20).map(x=>({...x,mediaType:mode}));
  const count=all.length;
  const indexScan=engine?{
   candidateShardCount:engine.selectedShardCount||0,
@@ -12207,30 +12207,8 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  };
 }
 async function searchPublicSources(query,mode=selectedMode){
- if(mode==='images'||mode==='videos'){
-  const mediaType=mode==='videos'?'video':'image';
-  const u=new URL(functionEndpoint('everything-hub-media-search'));
-  u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true)
-   .map(x=>({
-    ...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,
-    snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',
-    source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',
-    licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',
-    attributionRequired:x.attributionRequired,score:0
-   }));
- }
- if(mode==='news'){
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));
-  u.searchParams.set('q',query);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub independent news '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
- }
+ // All search modes use the independently hosted, integrity-checked crawler index.
+ // Live Supabase media/news functions are intentionally not called while the database is unavailable.
  return [];
 }
 form.addEventListener('submit',async e=>{
