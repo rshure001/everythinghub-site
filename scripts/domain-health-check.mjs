@@ -1,0 +1,55 @@
+const domains = ['everythinghub.ink', 'www.everythinghub.ink'];
+const resolvers = [
+  { name: 'Google DNS', url: 'https://dns.google/resolve' },
+  { name: 'Cloudflare DNS', url: 'https://cloudflare-dns.com/dns-query', headers: { accept: 'application/dns-json' } }
+];
+
+async function resolveWith(resolver, name, type) {
+  const url = new URL(resolver.url);
+  url.searchParams.set('name', name);
+  url.searchParams.set('type', type);
+  const response = await fetch(url, { headers: resolver.headers || {}, signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`${resolver.name} returned HTTP ${response.status}`);
+  const data = await response.json();
+  return (data.Answer || []).map(record => record.data);
+}
+
+let failed = false;
+for (const resolver of resolvers) {
+  console.log(`\\n[${resolver.name}]`);
+  for (const domain of domains) {
+    try {
+      const [addresses, aliases] = await Promise.all([
+        resolveWith(resolver, domain, 'A'),
+        resolveWith(resolver, domain, 'CNAME')
+      ]);
+      console.log(`${domain} A: ${addresses.join(', ') || '(none)'}`);
+      if (aliases.length) console.log(`${domain} CNAME: ${aliases.join(', ')}`);
+      if (domain === 'everythinghub.ink' && !addresses.includes('76.76.21.21')) {
+        console.error('FAIL: apex does not resolve to the Vercel A record previously reported as required (76.76.21.21).');
+        failed = true;
+      }
+      if (domain === 'www.everythinghub.ink' && addresses.length === 0 && aliases.length === 0) {
+        console.error('FAIL: www has no A or CNAME answer.');
+        failed = true;
+      }
+    } catch (error) {
+      console.error(`FAIL: ${domain}: ${error.message}`);
+      failed = true;
+    }
+  }
+}
+
+for (const domain of domains) {
+  try {
+    const response = await fetch(`https://${domain}/`, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
+    console.log(`HTTPS ${domain}: ${response.status} (final URL: ${response.url})`);
+    if (!response.ok) failed = true;
+  } catch (error) {
+    console.error(`HTTPS ${domain}: FAIL: ${error.message}`);
+    failed = true;
+  }
+}
+
+if (failed) process.exitCode = 1;
+else console.log('PASS: public DNS and HTTPS checks passed for both hostnames.');
