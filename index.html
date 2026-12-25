@@ -12041,8 +12041,6 @@ XfRInDt6/z9RXKd5la8D2QAAAABJRU5ErkJggg==
 <script src="catalog-navigation.js" defer></script>
 <script>
 const form=document.querySelector('#search'),input=document.querySelector('#q'),out=document.querySelector('#results');
-const EH_SUPABASE_URL='https://vdceayvfgkwpgwixrhwi.supabase.co';
-const EH_PUBLIC_KEY='sb_publishable_XlIsACWhtVS1jVODWYGTpg_GMs8v3vJ';
 const modeNames={web:'the web',news:'News',images:'Images',videos:'Videos',shopping:'Shopping',places:'Places',business:'Business',research:'Research'};
 let selectedMode=new URLSearchParams(location.search).get('mode')||'web';let searchRequestId=0;
 function setSelectedMode(mode){selectedMode=modeNames[mode]?mode:'web';input.placeholder='Search '+modeNames[selectedMode]+'…';document.querySelectorAll('.tile').forEach(tile=>tile.classList.toggle('selected',new URL(tile.href).searchParams.get('mode')===selectedMode));document.querySelectorAll('.eh-mode').forEach(button=>button.classList.toggle('active',button.dataset.mode===selectedMode));}
@@ -12059,30 +12057,7 @@ document.querySelectorAll('.arm[data-mode]').forEach(arm=>{
 
 async function loadHomepageMedia(type, query, targetId){
  const target=document.getElementById(targetId);if(!target)return;
- try{
-  const url=new URL(functionEndpoint('everything-hub-media-search'));
-  url.searchParams.set('q',query);url.searchParams.set('type',type);
-  const response=await fetch(url,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
-  if(!response.ok)throw Error('Media feed '+response.status);
-  const data=await response.json();
-  const results=(data.results||[]).slice(0,8);
-  if(!results.length){target.innerHTML='<div class="live-loading">No fresh '+(type==='video'?'videos':'pictures')+' returned just now. Search above to explore this topic.</div>';return;}
-  target.innerHTML=results.map(item=>{
-   const href=safe(item.pageUrl||item.videoUrl||item.imageUrl);
-   const source=String(item.source||data.provider||'Web source').trim();
-   const license=String(item.license||'').trim();
-   const creator=String(item.creator||item.credit||'').trim();
-   const attributionRequired=item.attributionRequired;
-   const previewAllowed=window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(item)===true;
-   const image=previewAllowed?safe(item.imageUrl||item.thumbnailUrl):'#';
-   const title=esc(item.title||'Explore media');
-   const mediaLabel=previewAllowed
-    ? [source,creator,license].filter(Boolean).map(esc).join(' · ')
-    : esc(source)+' · Discovery link only; verify reuse rights';
-   const attributionState=attributionRequired===true?'true':attributionRequired===false?'false':'unknown';
-   return '<a class="live-media-card" data-source="'+esc(source)+'" data-preview-allowed="'+(previewAllowed?'true':'false')+'" data-license="'+esc(previewAllowed?license:'')+'" data-license-url="'+esc(previewAllowed?item.licenseUrl||'':'')+'" data-attribution-required="'+attributionState+'" data-creator="'+esc(previewAllowed?creator:'')+'" href="'+href+'" target="_blank" rel="noopener noreferrer"><div class="live-thumb">'+(image!=='#'?'<img loading="lazy" src="'+image+'" alt="'+title+'" referrerpolicy="no-referrer">':'')+(type==='video'?'<span class="live-play">▶</span>':'')+'</div><div class="live-copy"><strong>'+title+'</strong><small>'+mediaLabel+'</small></div></a>';
-  }).join('');
- }catch(error){target.innerHTML='<div class="live-loading">Live media is temporarily unavailable. Use the Images or Videos search above.</div>';}
+ target.innerHTML='<div class="live-loading">Live media feed is paused during the free backend recovery. Use the search above to explore the public index.</div>';
 }
 function loadHomepageDiscovery(){
  loadHomepageMedia('image','latest technology science nature','homeLiveImages');
@@ -12095,40 +12070,20 @@ let activeDiscoverTopic='world';
 async function loadDiscoverFeed(topic='world'){
  activeDiscoverTopic=topic;
  const target=document.getElementById('discoverCards');if(!target)return;
- target.innerHTML='<div class="discover-loading">Finding fresh stories…</div>';
+ target.innerHTML='<div class="discover-loading">Searching the verified public index…</div>';
  target.dataset.error='';
  document.querySelectorAll('.discover-topic').forEach(b=>b.classList.toggle('active',b.dataset.topic===topic));
- const queries={
-  world:'latest world news today',
-  technology:'latest technology news artificial intelligence',
-  sports:'latest sports news',
-  entertainment:'latest entertainment news movies music',
-  business:'latest business news economy markets'
- };
+ const queries={world:'world news',technology:'technology artificial intelligence',sports:'sports',entertainment:'entertainment movies music',business:'business economy markets'};
  try{
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));
-  u.searchParams.set('q',queries[topic]||queries.world);
-  const response=await fetch(u.toString(),{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
-  if(!response.ok)throw Error('Bing RSS discovery '+response.status);
-  const data=await response.json();
-  const stories=(data.results||[]).filter(a=>a.title&&a.url).slice(0,12);
-  if(!stories.length)throw Error('Bing RSS returned no stories for '+topic);
-  target.dataset.provider=data.provider||'Bing RSS';
-  target.innerHTML=stories.map(a=>{
-   const href=safe(a.url),img=window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(a)===true?safe(a.image||''):'#';
-   const title=esc(a.title),source=esc(a.source||host(a.url));
-   const stamp=Date.parse(a.publishedAt||'');
-   const date=Number.isFinite(stamp)?new Date(stamp).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Latest';
-   return '<a class="discover-card" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(img!=='#'?'<img class="discover-image" loading="lazy" src="'+img+'" alt="" referrerpolicy="no-referrer">':'<div class="discover-image" aria-hidden="true"></div>')+'<div class="discover-card-body"><h3>'+title+'</h3><div class="discover-meta"><span class="discover-source">'+source+'</span><span class="discover-dot">·</span><span>'+date+'</span></div></div></a>';
-  }).join('');
+  const engine=await getEverythingHubSearchEngine(queries[topic]||queries.world);
+  const stories=engine?engine.search(queries[topic]||queries.world,{limit:12,lane:'news'}):[];
+  target.dataset.provider='Everything Hub verified public crawler index';
+  target.innerHTML=stories.length?stories.map(a=>'<a class="discover-card" href="'+safe(a.url)+'" target="_blank" rel="noopener noreferrer"><div class="discover-card-body"><h3>'+esc(a.title)+'</h3><div class="discover-meta"><span class="discover-source">'+esc(host(a.url))+'</span><span class="discover-dot">·</span><span>Indexed story</span></div></div></a>').join(''):'<div class="discover-empty">No matching indexed stories yet. Try News search above.</div>';
  }catch(error){
   target.dataset.error=String(error).slice(0,180);
-  target.innerHTML='<div class="discover-empty">The live story feed is temporarily unavailable. Search still works above; please refresh to retry.</div>';
+  target.innerHTML='<div class="discover-empty">Public story index temporarily unavailable. Search above remains available to retry.</div>';
  }
 }
-document.querySelectorAll('.discover-topic').forEach(button=>button.addEventListener('click',()=>loadDiscoverFeed(button.dataset.topic)));
-document.getElementById('discoverRefresh')?.addEventListener('click',()=>loadDiscoverFeed(activeDiscoverTopic));
-loadDiscoverFeed('world');
 
 async function loadDashboard(){
  const weather=document.querySelector('#weatherValue'),weatherDetail=document.querySelector('#weatherDetail');
@@ -12140,32 +12095,16 @@ async function loadDashboard(){
   weatherDetail.textContent='Feels '+Math.round(c.apparent_temperature)+'°F · Wind '+Math.round(c.wind_speed_10m)+' mph · Las Vegas';
   const dw=document.getElementById('dashboardWeather'),dd=document.getElementById('dashboardWeatherDetail');if(dw)dw.textContent=Math.round(c.temperature_2m)+'°F · '+(labels[c.weather_code]||'Current');if(dd)dd.textContent='Feels '+Math.round(c.apparent_temperature)+'°F · Wind '+Math.round(c.wind_speed_10m)+' mph';
  }catch{weather.textContent='Weather feed unavailable';weatherDetail.textContent='Live conditions will retry on refresh'}
- try{
-  const marketUrl=EH_SUPABASE_URL+'/functions/v1/everything-hub-markets';
-  const marketResponse=await fetch(marketUrl,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
-  if(!marketResponse.ok)throw Error('Market feed '+marketResponse.status);
-  const marketData=await marketResponse.json();
-  const quoteByKey=Object.fromEntries((marketData.quotes||[]).map(q=>[q.key,q]));
-  const marketTargets=[['NASDAQ','nasdaqValue','nasdaqDetail'],['S&P 500','spValue','spDetail'],['DOW','dowValue','dowDetail']];
-  for(const [key,valueId,detailId] of marketTargets){
-   const q=quoteByKey[key];
-   if(!q)throw Error('Missing '+key+' quote');
-   document.getElementById(valueId).textContent=Number(q.price).toLocaleString('en-US',{maximumFractionDigits:2});
-   const sign=q.change>=0?'+':'−';
-   document.getElementById(detailId).innerHTML='<span class="'+(q.change>=0?'up':'down')+'">'+sign+Math.abs(q.change).toFixed(2)+' ('+sign+Math.abs(q.percent).toFixed(2)+'%)</span>';
-  }
- }catch(error){
-  for(const [valueId,detailId] of [['nasdaqValue','nasdaqDetail'],['spValue','spDetail'],['dowValue','dowDetail']]){
-   document.getElementById(valueId).textContent='—';
-   document.getElementById(detailId).textContent='Quote feed unavailable';
-  }
+ for(const [valueId,detailId] of [['nasdaqValue','nasdaqDetail'],['spValue','spDetail'],['dowValue','dowDetail']]){
+  const value=document.getElementById(valueId),detail=document.getElementById(detailId);
+  if(value)value.textContent='—';
+  if(detail)detail.textContent='Live quotes paused during backend recovery';
  }
  const dm=document.getElementById('dashboardMarkets'),dmd=document.getElementById('dashboardMarketsDetail');if(dm)dm.textContent='Live market indexes';if(dmd)dmd.textContent=['NASDAQ','S&P 500','DOW'].map((x,i)=>x+' '+document.getElementById(['nasdaqValue','spValue','dowValue'][i]).textContent).join(' · ');
- try{const u=new URL(functionEndpoint('everything-hub-independent-search'));u.searchParams.set('q','latest world news today');const nr=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!nr.ok)throw Error('news');const nd=await nr.json();const list=document.getElementById('topNewsItems');if(list){const articles=(nd.results||[]).slice(0,5);list.innerHTML=articles.length?articles.map(a=>'<li><a target="_blank" rel="noopener noreferrer" href="'+safe(a.url)+'">'+esc(a.title||'Latest headline')+'</a><small>'+esc(a.source||host(a.url))+'</small></li>').join(''):'<li>Use News search for current headlines.</li>';}}catch{const list=document.getElementById('topNewsItems');if(list)list.innerHTML='<li>News feed temporarily unavailable. Select News to search current coverage.</li>';}
+ try{const engine=await getEverythingHubSearchEngine('world news');const list=document.getElementById('topNewsItems');if(list){const articles=engine?engine.search('world news',{limit:5,lane:'news'}):[];list.innerHTML=articles.length?articles.map(a=>'<li><a target="_blank" rel="noopener noreferrer" href="'+safe(a.url)+'">'+esc(a.title||'Latest headline')+'</a><small>'+esc(host(a.url))+'</small></li>').join(''):'<li>Use News search for indexed coverage.</li>';}}catch{const list=document.getElementById('topNewsItems');if(list)list.innerHTML='<li>Public story index temporarily unavailable.</li>';}
 }
 loadDashboard();
 
-function functionEndpoint(name){return EH_SUPABASE_URL+'/functions/v1/'+name;}
 const ehSearchEnginePromises=new Map();
 async function getEverythingHubSearchEngine(query){
  const normalized=String(query||'').normalize('NFKC').trim().toLocaleLowerCase();
@@ -12184,21 +12123,10 @@ async function getEverythingHubSearchEngine(query){
 }
 async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  const lanes={web:null,news:'news',images:'general',videos:'general',shopping:'business',places:'culture',business:'business',research:'science'};
- const [engineResult,catalogResult]=await Promise.allSettled([
-  getEverythingHubSearchEngine(query),
-  (async()=>{
-   const u=new URL(functionEndpoint('everything-hub-catalog-search'));
-   u.searchParams.set('q',query);u.searchParams.set('limit','20');u.searchParams.set('offset',String(offset));
-   if(lanes[mode])u.searchParams.set('tentacle',lanes[mode]);
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw Error('Catalog preview route '+response.status);
-   return await response.json();
-  })()
- ]);
- // A failed or unavailable static-index fetch must not block the independent public search fallback.
- const engine=engineResult.status==='fulfilled'?engineResult.value:null;
+ const engine=await getEverythingHubSearchEngine(query);
  const all=engine?engine.search(query,{limit:50,lane:lanes[mode]||null}):[];
- let results=all.slice(offset,offset+20),count=all.length,indexedPages=engine?.candidatePageCount||0,hasMore=offset+20<all.length;
+ const results=all.slice(offset,offset+20).map(x=>({...x,mediaType:mode}));
+ const count=all.length;
  const indexScan=engine?{
   candidateShardCount:engine.selectedShardCount||0,
   totalCandidateShardCount:engine.totalCandidateShardCount||0,
@@ -12206,56 +12134,20 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
   totalCandidatePageCount:engine.totalCandidatePageCount||0,
   candidateTruncated:Boolean(engine.candidateTruncated)
  }:null;
- let source='Everything Hub verified public crawler index';
- if(!all.length&&offset===0&&!['images','videos','news'].includes(mode)){
-  try{
-   const hints={web:'',shopping:' shopping products',places:' places maps',business:' companies businesses',research:' research studies papers'};
-   const u=new URL(functionEndpoint('everything-hub-independent-search'));
-   u.searchParams.set('q',query+(hints[mode]||''));
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(response.ok){
-    const data=await response.json();
-    results=(data.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:mode,source:x.source||data.provider||'Bing RSS',origin:'Bing RSS independent fallback',score:0}));
-    count=Number(data.count)||results.length;
-    indexedPages=0;
-    hasMore=false;
-    if(results.length)source='Bing RSS independent fallback';
-   }
-  }catch(_){}
- }
  return {
   results,
-  catalogResults:catalogResult.status==='fulfilled'&&Array.isArray(catalogResult.value.catalogResults)?catalogResult.value.catalogResults:[],
-  count,totalMatches:count,indexedPages,hasMore,
-  source,indexUpdatedAt:engine?.updatedAt||null,indexTransport:engine?.transport||'unavailable',
+  catalogResults:[],
+  count,totalMatches:count,indexedPages:engine?.candidatePageCount||0,
+  hasMore:offset+20<all.length,
+  source:'Everything Hub verified public crawler index',
+  indexUpdatedAt:engine?.updatedAt||null,
+  indexTransport:engine?.transport||'unavailable',
   indexScan
  };
 }
 async function searchPublicSources(query,mode=selectedMode){
- if(mode==='images'||mode==='videos'){
-  const mediaType=mode==='videos'?'video':'image';
-  const u=new URL(functionEndpoint('everything-hub-media-search'));
-  u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true)
-   .map(x=>({
-    ...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,
-    snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',
-    source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',
-    licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',
-    attributionRequired:x.attributionRequired,score:0
-   }));
- }
- if(mode==='news'){
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));
-  u.searchParams.set('q',query);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub independent news '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
- }
+ // All search modes use the independently hosted, integrity-checked crawler index.
+ // Live Supabase media/news functions are intentionally not called while the database is unavailable.
  return [];
 }
 form.addEventListener('submit',async e=>{
