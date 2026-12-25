@@ -1,6 +1,8 @@
 name: Everything Hub DNS and HTTPS diagnostic
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
