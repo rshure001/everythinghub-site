@@ -45,7 +45,22 @@ for (const domain of domains) {
   try {
     const response = await fetch(`https://${domain}/`, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
     console.log(`HTTPS ${domain}: ${response.status} (final URL: ${response.url})`);
-    if (!response.ok) failed = true;
+    if (!response.ok) {
+      failed = true;
+      continue;
+    }
+    const html = await response.text();
+    const checks = [
+      ['homepage title', /<title[^>]*>Everything Hub/i.test(html)],
+      ['approved octopus artwork', html.includes('approved-master-art')],
+      ['emerald search styling', html.includes('everythinghub-force-emerald-search')],
+      ['dark Google-style feed', html.includes('everythinghub-dark-google-feed-final')],
+      ['white-panel cleanup', html.includes('everythinghub-remove-remaining-white-panels')]
+    ];
+    for (const [label, passed] of checks) {
+      console.log(`${passed ? 'PASS' : 'FAIL'} ${domain}: ${label}`);
+      if (!passed) failed = true;
+    }
   } catch (error) {
     console.error(`HTTPS ${domain}: FAIL: ${error.message}`);
     failed = true;
