@@ -13,7 +13,7 @@ class DeadWebIntakeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "sample.jsonl"
             output = Path(tmp) / "out.csv"
-            source.write_text("".join(json.dumps(r) + "\\n" for r in records), encoding="utf-8")
+            source.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), str(source), "--output", str(output), *flags],
                 capture_output=True, text=True, check=True,
