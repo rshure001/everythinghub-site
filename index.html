@@ -12095,25 +12095,10 @@ async function loadDashboard(){
   weatherDetail.textContent='Feels '+Math.round(c.apparent_temperature)+'°F · Wind '+Math.round(c.wind_speed_10m)+' mph · Las Vegas';
   const dw=document.getElementById('dashboardWeather'),dd=document.getElementById('dashboardWeatherDetail');if(dw)dw.textContent=Math.round(c.temperature_2m)+'°F · '+(labels[c.weather_code]||'Current');if(dd)dd.textContent='Feels '+Math.round(c.apparent_temperature)+'°F · Wind '+Math.round(c.wind_speed_10m)+' mph';
  }catch{weather.textContent='Weather feed unavailable';weatherDetail.textContent='Live conditions will retry on refresh'}
- try{
-  const marketUrl=EH_SUPABASE_URL+'/functions/v1/everything-hub-markets';
-  const marketResponse=await fetch(marketUrl,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
-  if(!marketResponse.ok)throw Error('Market feed '+marketResponse.status);
-  const marketData=await marketResponse.json();
-  const quoteByKey=Object.fromEntries((marketData.quotes||[]).map(q=>[q.key,q]));
-  const marketTargets=[['NASDAQ','nasdaqValue','nasdaqDetail'],['S&P 500','spValue','spDetail'],['DOW','dowValue','dowDetail']];
-  for(const [key,valueId,detailId] of marketTargets){
-   const q=quoteByKey[key];
-   if(!q)throw Error('Missing '+key+' quote');
-   document.getElementById(valueId).textContent=Number(q.price).toLocaleString('en-US',{maximumFractionDigits:2});
-   const sign=q.change>=0?'+':'−';
-   document.getElementById(detailId).innerHTML='<span class="'+(q.change>=0?'up':'down')+'">'+sign+Math.abs(q.change).toFixed(2)+' ('+sign+Math.abs(q.percent).toFixed(2)+'%)</span>';
-  }
- }catch(error){
-  for(const [valueId,detailId] of [['nasdaqValue','nasdaqDetail'],['spValue','spDetail'],['dowValue','dowDetail']]){
-   document.getElementById(valueId).textContent='—';
-   document.getElementById(detailId).textContent='Quote feed unavailable';
-  }
+ for(const [valueId,detailId] of [['nasdaqValue','nasdaqDetail'],['spValue','spDetail'],['dowValue','dowDetail']]){
+  const value=document.getElementById(valueId),detail=document.getElementById(detailId);
+  if(value)value.textContent='—';
+  if(detail)detail.textContent='Live quotes paused during backend recovery';
  }
  const dm=document.getElementById('dashboardMarkets'),dmd=document.getElementById('dashboardMarketsDetail');if(dm)dm.textContent='Live market indexes';if(dmd)dmd.textContent=['NASDAQ','S&P 500','DOW'].map((x,i)=>x+' '+document.getElementById(['nasdaqValue','spValue','dowValue'][i]).textContent).join(' · ');
  try{const engine=await getEverythingHubSearchEngine('world news');const list=document.getElementById('topNewsItems');if(list){const articles=engine?engine.search('world news',{limit:5,lane:'news'}):[];list.innerHTML=articles.length?articles.map(a=>'<li><a target="_blank" rel="noopener noreferrer" href="'+safe(a.url)+'">'+esc(a.title||'Latest headline')+'</a><small>'+esc(host(a.url))+'</small></li>').join(''):'<li>Use News search for indexed coverage.</li>';}}catch{const list=document.getElementById('topNewsItems');if(list)list.innerHTML='<li>Public story index temporarily unavailable.</li>';}
