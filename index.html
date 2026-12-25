@@ -12170,13 +12170,21 @@ const ehSearchEnginePromises=new Map();
 async function getEverythingHubSearchEngine(query){
  const normalized=String(query||'').normalize('NFKC').trim().toLocaleLowerCase();
  if(!ehSearchEnginePromises.has(normalized)){
-  const manifestUrl='https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/manifest.json';
-  const pending=window.EverythingHubSearch.create({
-   manifestUrl,query:normalized,maxParallel:4,
-   onProgress:progress=>{
-    out.innerHTML='<p>Searching... verifying '+progress.loadedShards.toLocaleString()+'/'+progress.totalShards.toLocaleString()+' relevant index shards</p>';
+  const manifestUrls=['/search-index/manifest.json','https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/manifest.json'];
+  const pending=(async()=>{
+   let lastError;
+   for(const candidate of manifestUrls){
+    try{
+     return await window.EverythingHubSearch.create({
+      manifestUrl:new URL(candidate,location.href).href,query:normalized,maxParallel:4,
+      onProgress:progress=>{
+       out.innerHTML='<p>Searching... verifying '+progress.loadedShards.toLocaleString()+'/'+progress.totalShards.toLocaleString()+' relevant index shards</p>';
+      }
+     });
+    }catch(error){lastError=error;}
    }
-  }).catch(error=>{ehSearchEnginePromises.delete(normalized);throw error;});
+   throw lastError;
+  })().catch(error=>{ehSearchEnginePromises.delete(normalized);throw error;});
   ehSearchEnginePromises.set(normalized,pending);
   while(ehSearchEnginePromises.size>8)ehSearchEnginePromises.delete(ehSearchEnginePromises.keys().next().value);
  }
@@ -12513,6 +12521,8 @@ html,body,main{background-color:#020811!important}
  .discover-grid,.live-media-grid,.dashboard-grid,.gallery-grid,.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .discover-card,.live-media-card,.dashboard-card,.news-card{min-width:0!important;overflow:hidden!important}
 }
+.dogtag-link{background:#073b2c!important;color:#caff9d!important;border:1px solid #35d879!important;box-shadow:none!important}
+.dogtag-link:hover{box-shadow:0 0 16px #20ff6a!important}
 </style>
 </body>
 </html>
