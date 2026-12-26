@@ -53,7 +53,7 @@ for (const domain of domains) {
     const checks = [
       ['homepage title', /<title[^>]*>Everything Hub/i.test(html)],
       ['approved octopus artwork', html.includes('approved-master-art')],
-      ['artwork search control', /<form\\b(?=[^>]*\\bid=[\"']search[\"'])(?=[^>]*\\bclass=[\"'][^\"']*\\bhero-live-search\\b)[^>]*>/i.test(html)],
+      ['artwork search control', /<form\b(?=[^>]*\bid=["']search["'])(?=[^>]*\bclass=["'][^"']*\bhero-live-search\b)[^>]*>/i.test(html)],
       ['dark Google-style feed', html.includes('everythinghub-dark-google-feed-final')],
       ['white-panel cleanup', html.includes('everythinghub-remove-remaining-white-panels')]
     ];
