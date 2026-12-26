@@ -19,6 +19,8 @@
     ".eh-catalog-records{margin-top:14px;padding-top:14px;border-top:1px solid #39ff9a55}",
     ".eh-catalog-record{padding:10px 0;border-bottom:1px solid #ffffff20}",
     ".eh-catalog-record a{color:#aaff75}",
+    ".eh-catalog-page-link{display:inline-block;margin-top:8px;color:#aaff75;font-size:12px;font-weight:700}",
+    ".eh-entry-page-link{display:inline-block;margin:4px 10px 4px 0;color:#aaff75;font-size:12px;font-weight:700}",
     ".eh-catalog-status{font-size:13px;color:#f4d28c}",
     "@media(max-width:600px){#eh-catalog-explorer{margin:18px 10px;padding:14px}.eh-catalog-grid{grid-template-columns:1fr}}"
   ].join("");
@@ -160,7 +162,11 @@
       open.textContent = "Open catalog";
       open.addEventListener("click", () => openCatalog(item, open));
     }
-    card.append(title, meta, open);
+    const pageLink = document.createElement("a");
+    pageLink.className = "eh-catalog-page-link";
+    pageLink.href = "/catalog/?id=" + encodeURIComponent(item.catalog_id);
+    pageLink.textContent = "Open catalog page";
+    card.append(title, meta, open, pageLink);
     grid.append(card);
   }
   function renderCatalogs() {
@@ -236,6 +242,11 @@
       const type = document.createElement("span");
       type.textContent = " · " + String(doc.record_type || "record");
       row.append(name, type);
+      const entryPage = document.createElement("a");
+      entryPage.className = "eh-entry-page-link";
+      entryPage.href = "/entry/?id=" + encodeURIComponent(doc.record_id);
+      entryPage.textContent = "Open entry page";
+      row.append(entryPage);
       const desc = document.createElement("p");
       desc.textContent = String(doc.description || "").slice(0, 320);
       row.append(desc);
