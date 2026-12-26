@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Entry — Everything Hub</title>
+<meta name="description" content="A source-linked entry from an eligible public Everything Hub catalog.">
+<style>
+:root{color-scheme:dark;background:#020811;color:#eafff5;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#092a36 0,#020811 62%,#010408 100%)}
+header{padding:16px max(18px,calc((100vw - 980px)/2));border-bottom:1px solid #25ff9a55;background:#02080e}
+header a{color:#baff65;text-decoration:none;font-weight:850;font-size:20px}
+main{width:min(900px,calc(100% - 24px));margin:26px auto 60px}
+.back{color:#aaff75;text-decoration:none;font-size:13px;font-weight:700}
+article{margin-top:18px;padding:24px;border:1px solid #25ff9a66;border-radius:18px;background:#061923;box-shadow:0 0 18px #00ff9920}
+.eyebrow{color:#aaff75;font-size:11px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:10px 0;color:#f4fff8}
+.description{font-size:16px;line-height:1.65;color:#cce3d7;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.pill{padding:6px 10px;border:1px solid #39ff9a66;border-radius:999px;color:#d8ffe8;background:#082a26;font-size:12px}
+h2{margin:24px 0 8px;font-size:16px;color:#f2c875}
+a.source,a.catalog{display:inline-block;margin:5px 8px 5px 0;color:#aaff75;overflow-wrap:anywhere}
+.note{font-size:12px;color:#a8cabb;line-height:1.5}
+.status{padding:16px;border:1px solid #39ff9a55;border-radius:12px;color:#f2d18d;background:#061923}
+@media(max-width:600px){article{padding:17px}.description{font-size:14px}}
+</style>
+</head>
+<body>
+<header><a href="/">Everything Hub</a></header>
+<main>
+<a class="back" href="/">← Back to search</a>
+<p id="status" class="status" role="status">Loading and verifying this public catalog entry…</p>
+<article id="entry" hidden>
+<div class="eyebrow">Source-linked catalog entry</div>
+<h1 id="title"></h1>
+<div class="meta" id="meta"></div>
+<p class="description" id="description"></p>
+<h2>Catalogs containing this entry</h2>
+<div id="catalogs"></div>
+<h2>Original source</h2>
+<div id="sources"></div>
+<p class="note" id="rights"></p>
+</article>
+</main>
+<script>
+(function(){
+"use strict";
+const BASE="https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/data/universal-catalog-indexes/";
+const status=document.getElementById("status");
+const panel=document.getElementById("entry");
+const params=new URLSearchParams(location.search);
+const wanted=params.get("id")||"";
+const eligible=row=>row&&row.public_search_allowed===true&&row.record_level_clearance==="eligible_per_record"&&["reviewed","reviewed_per_dataset"].includes(row.source_terms_status);
+function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(className)n.className=className;return n;}
+function safeUrl(value){try{const u=new URL(String(value||""));return /^https?:$/.test(u.protocol)?u.href:"";}catch(_){return "";}}
+async function loadManifest(){
+ const response=await fetch(BASE+"manifest.json",{cache:"no-store",mode:"cors"});
+ if(!response.ok)throw new Error("Catalog manifest request failed (HTTP "+response.status+").");
+ const data=await response.json();
+ if(!data||!Array.isArray(data.catalog_indexes)||!Array.isArray(data.shards)||data.catalog_indexes.length!==data.catalog_count)throw new Error("Catalog manifest validation failed.");
+ return data;
+}
+async function loadRoot(root,manifest){
+ const descriptor=manifest.shards.find(x=>x.file===root.file);
+ if(!descriptor||!Number.isInteger(descriptor.bytes)||!/^[a-f0-9]{64}$/i.test(descriptor.sha256||""))throw new Error("Catalog shard is missing its integrity record.");
+ const response=await fetch(BASE+root.file,{mode:"cors",cache:"force-cache"});
+ if(!response.ok)throw new Error("Catalog shard request failed (HTTP "+response.status+").");
+ const compressed=await response.arrayBuffer();
+ if(compressed.byteLength!==descriptor.bytes)throw new Error("Catalog shard size verification failed.");
+ const digest=await crypto.subtle.digest("SHA-256",compressed);
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+ if(hash!==descriptor.sha256)throw new Error("Catalog shard integrity verification failed.");
+ if(typeof DecompressionStream!=="function")throw new Error("This browser cannot decompress the catalog shard.");
+ const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+ const payload=JSON.parse(await new Response(stream).text());
+ const row=payload.catalog_indexes.find(x=>x.catalog_id===root.catalog_id);
+ if(!row||!Array.isArray(row.record_search_documents))throw new Error("Entry documents are missing from the verified catalog.");
+ return row.record_search_documents;
+}
+function render(doc,manifest){
+ document.getElementById("title").textContent=doc.title||"Untitled entry";
+ document.title=(doc.title||"Entry")+" — Everything Hub";
+ const meta=document.getElementById("meta");
+ meta.append(node("span",doc.record_type||"record","pill"));
+ if(doc.publisher)meta.append(node("span",doc.publisher,"pill"));
+ if(doc.geography)meta.append(node("span",doc.geography,"pill"));
+ const description=String(doc.description||"");
+ document.getElementById("description").textContent=description||"No additional description is available. Open the original source for the full record.";
+ const catalogs=document.getElementById("catalogs");
+ const members=(Array.isArray(doc.catalog_ids)?doc.catalog_ids:[]).map(id=>manifest.catalog_indexes.find(x=>x.catalog_id===id)).filter(eligible);
+ if(!members.length)catalogs.append(node("p","No public catalog memberships were found for this entry.","note"));
+ for(const item of members){
+  const a=node("a",item.title,"catalog");a.href="/catalog/?id="+encodeURIComponent(item.catalog_id);catalogs.append(a);
+ }
+ const sources=document.getElementById("sources");
+ const urls=Array.isArray(doc.source_urls)?doc.source_urls:[doc.source_url];
+ let count=0;
+ for(const raw of urls){const href=safeUrl(raw);if(!href)continue;const a=node("a",href,"source");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open original source";sources.append(a);count++;}
+ if(!count)sources.append(node("p","No source link is available for this record.","note"));
+ const rights=document.getElementById("rights");
+ const terms=members.map(x=>safeUrl(x.source_terms_url)).filter(Boolean);
+ rights.textContent="Public-search eligibility and source terms were checked against the catalog manifest. Original-source content remains at its publisher. "+(terms.length?"Source terms: "+Array.from(new Set(terms)).join(" · "):"");
+ panel.hidden=false;status.hidden=true;
+}
+async function main(){
+ if(!wanted)throw new Error("This entry link is missing its record ID.");
+ const manifest=await loadManifest();
+ const roots=manifest.catalog_indexes.filter(x=>x.catalog_level==="root"&&eligible(x));
+ for(const root of roots){
+  const docs=await loadRoot(root,manifest);
+  const doc=docs.find(x=>x.record_id===wanted&&x.public_search_allowed===true);
+  if(doc){render(doc,manifest);return;}
+ }
+ throw new Error("That entry is not present in the currently eligible public catalogs.");
+}
+main().catch(error=>{status.textContent="Entry page unavailable: "+(error&&error.message?error.message:"request failed");});
+})();
+</script>
+</body>
+</html>
