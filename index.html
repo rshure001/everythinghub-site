@@ -1086,13 +1086,21 @@ const ehSearchEnginePromises=new Map();
 async function getEverythingHubSearchEngine(query){
  const normalized=String(query||'').normalize('NFKC').trim().toLocaleLowerCase();
  if(!ehSearchEnginePromises.has(normalized)){
-  const manifestUrl='https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/manifest.json';
-  const pending=window.EverythingHubSearch.create({
-   manifestUrl,query:normalized,maxParallel:4,
-   onProgress:progress=>{
-    out.innerHTML='<p>Searching... verifying '+progress.loadedShards.toLocaleString()+'/'+progress.totalShards.toLocaleString()+' relevant index shards</p>';
+  const manifestUrls=['/search-index/manifest.json','https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/manifest.json'];
+  const pending=(async()=>{
+   let lastError;
+   for(const candidate of manifestUrls){
+    try{
+     return await window.EverythingHubSearch.create({
+      manifestUrl:new URL(candidate,location.href).href,query:normalized,maxParallel:4,
+      onProgress:progress=>{
+       out.innerHTML='<p>Searching... verifying '+progress.loadedShards.toLocaleString()+'/'+progress.totalShards.toLocaleString()+' relevant index shards</p>';
+      }
+     });
+    }catch(error){lastError=error;}
    }
-  }).catch(error=>{ehSearchEnginePromises.delete(normalized);throw error;});
+   throw lastError;
+  })().catch(error=>{ehSearchEnginePromises.delete(normalized);throw error;});
   ehSearchEnginePromises.set(normalized,pending);
   while(ehSearchEnginePromises.size>8)ehSearchEnginePromises.delete(ehSearchEnginePromises.keys().next().value);
  }
