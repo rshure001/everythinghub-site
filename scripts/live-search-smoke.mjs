@@ -86,7 +86,7 @@ async function verifyViewport(name, viewport) {
       catalogLinks: document.querySelectorAll('#catalogs a').length,
       sourceLinks: document.querySelectorAll('#sources a').length
     }));
-    if (!entryState.visible || !entryState.title || entryState.catalogLinks < 1 || entryState.sourceLinks < 1) {
+    if (!entryState.visible || !entryState.title || /^\\s*\\{['\"](?:en|de|fr|it)['\"]\\s*:/.test(entryState.title) || entryState.catalogLinks < 1 || entryState.sourceLinks < 1) {
       throw new Error('Entry page did not load catalog memberships and source links: ' + JSON.stringify(entryState));
     }
 
