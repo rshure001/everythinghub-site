@@ -81,8 +81,18 @@
     const raw = String(value ?? "").trim();
     if (raw.startsWith("{")) {
       for (const key of ["en", "de", "fr", "it"]) {
-        const match = raw.match(new RegExp("['" + key + "'"]\\s*:\\s*['"]([^'"]*)"));
-        if (match && match[1].trim()) return match[1].trim();
+        const pos = Math.max(raw.indexOf("'" + key + "'"), raw.indexOf('"' + key + '"'));
+        if (pos >= 0) {
+          const colon = raw.indexOf(":", pos);
+          const single = raw.indexOf("'", colon);
+          const dbl = raw.indexOf('"', colon);
+          const start = single < 0 ? dbl : dbl < 0 ? single : Math.min(single, dbl);
+          if (start >= 0) {
+            const quote = raw[start];
+            const end = raw.indexOf(quote, start + 1);
+            if (end > start + 1) return raw.slice(start + 1, end).trim();
+          }
+        }
       }
     }
     return raw;
