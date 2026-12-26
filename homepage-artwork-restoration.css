@@ -53,25 +53,12 @@ main>.eh-search-workspace .eh-results:empty{
   }
 }
 
-/* Hide the redundant compact search workspace below the artwork.
-   The live search input and category hotspots are already overlaid on the hero. */
-main>.eh-search-workspace.eh-compact-search{
-  display:none!important;
-  height:0!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  overflow:hidden!important;
-}
-
-
 /* December 25 production correction: remove the stray market/ticker panel and collapse the blank gap before Discover. */
 html,body{background:#020811!important;background-color:#020811!important}
 body{margin:0!important}
 main{background:#020811!important;margin-bottom:0!important;padding-bottom:0!important}
 main>.eh-search-workspace,
-main>.eh-search-workspace.eh-compact-search{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+main>.eh-search-workspace.eh-compact-search{display:block!important;height:auto!important;min-height:0!important;margin:8px auto 16px!important;padding:0!important;overflow:visible!important}
 main>.discover-feed{display:block!important;margin:0 auto 22px!important}
 .ticker,.ticker:empty{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
 @media(max-width:700px){
