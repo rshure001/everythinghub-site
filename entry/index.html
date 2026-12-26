@@ -51,7 +51,7 @@ const status=document.getElementById("status");
 const panel=document.getElementById("entry");
 const params=new URLSearchParams(location.search);
 const wanted=params.get("id")||"";
-const label=value=>{if(value&&typeof value==="object"){for(const key of ["en","de","fr","it"]){const text=String(value[key]||"").trim();if(text)return text;}for(const text of Object.values(value)){if(typeof text==="string"&&text.trim())return text.trim();}return "";}return String(value??"").trim();};
+const label=value=>{if(value&&typeof value==="object"){for(const key of ["en","de","fr","it"]){const text=String(value[key]||"").trim();if(text)return text;}for(const text of Object.values(value)){if(typeof text==="string"&&text.trim())return text.trim();}return "";}const raw=String(value??"").trim();if(raw.startsWith("{")){for(const key of ["en","de","fr","it"]){const match=raw.match(new RegExp("['" + key + "'"]\\s*:\\s*['"]([^'"]*)"));if(match&&match[1].trim())return match[1].trim();}}return raw;};
 const eligible=row=>row&&row.public_search_allowed===true&&row.record_level_clearance==="eligible_per_record"&&["reviewed","reviewed_per_dataset"].includes(row.source_terms_status);
 function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(className)n.className=className;return n;}
 function safeUrl(value){try{const u=new URL(String(value||""));return /^https?:$/.test(u.protocol)?u.href:"";}catch(_){return "";}}
