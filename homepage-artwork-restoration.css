@@ -64,3 +64,19 @@ main>.eh-search-workspace.eh-compact-search{
   border:0!important;
   overflow:hidden!important;
 }
+
+
+/* December 25 production correction: remove the stray market/ticker panel and collapse the blank gap before Discover. */
+html,body{background:#020811!important;background-color:#020811!important}
+body{margin:0!important}
+main{background:#020811!important;margin-bottom:0!important;padding-bottom:0!important}
+main>.eh-search-workspace,
+main>.eh-search-workspace.eh-compact-search{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+main>.discover-feed{display:block!important;margin:0 auto 22px!important}
+.ticker,.ticker:empty{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+@media(max-width:700px){
+ html,body{background:#020811!important}
+ main{margin:0 auto!important;padding:0 0 8px!important}
+ main>.hero{margin:0!important;padding:0 0 8px!important}
+ main>.discover-feed{margin:0 auto 18px!important}
+}
