@@ -80,19 +80,9 @@
     }
     const raw = String(value ?? "").trim();
     if (raw.startsWith("{")) {
-      for (const key of ["en", "de", "fr", "it"]) {
-        const pos = Math.max(raw.indexOf("'" + key + "'"), raw.indexOf('"' + key + '"'));
-        if (pos >= 0) {
-          const colon = raw.indexOf(":", pos);
-          const single = raw.indexOf("'", colon);
-          const dbl = raw.indexOf('"', colon);
-          const start = single < 0 ? dbl : dbl < 0 ? single : Math.min(single, dbl);
-          if (start >= 0) {
-            const quote = raw[start];
-            const end = raw.indexOf(quote, start + 1);
-            if (end > start + 1) return raw.slice(start + 1, end).trim();
-          }
-        }
+      const pairs = raw.matchAll(/['"](en|de|fr|it)['"]\s*:\s*(['"])(.*?)\2/g);
+      for (const pair of pairs) {
+        if (pair[3].trim()) return pair[3].trim();
       }
     }
     return raw;
