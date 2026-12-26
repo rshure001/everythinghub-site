@@ -861,7 +861,7 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 </section>
 <section class="eh-search-workspace eh-compact-search" aria-label="Everything Hub search results">
  <div class="eh-results-topline"><span class="eh-results-mark">EH</span><div><strong>Everything Hub Search</strong><small>Explore the web. Find what matters.</small></div><span class="eh-safe-label">OPEN WEB SEARCH</span></div>
- <div class="eh-search-heading"><span>SEARCH RESULTS</span><h2>What are you looking for?</h2><p>Search across websites, current news, images, videos, shopping, places, businesses and research.</p></div>
+ <div class="eh-search-heading"><span>EVERYTHING HUB SEARCH</span><h2>Explore the web</h2><p>One search. Eight ways to discover websites, news, images, videos, shopping, places, businesses and research.</p></div>
  <nav class="eh-modebar" aria-label="Search filters">
   <button class="eh-mode active" type="button" data-mode="web">All</button><button class="eh-mode" type="button" data-mode="news">News</button><button class="eh-mode" type="button" data-mode="images">Images</button><button class="eh-mode" type="button" data-mode="videos">Videos</button><button class="eh-mode" type="button" data-mode="shopping">Shopping</button><button class="eh-mode" type="button" data-mode="places">Maps</button><button class="eh-mode" type="button" data-mode="business">Business</button><button class="eh-mode" type="button" data-mode="research">Research</button>
  </nav>
@@ -1573,6 +1573,46 @@ main{display:block!important;width:100%!important;max-width:100%!important;margi
  .eh-search-workspace,.eh-compact-search{width:calc(100% - 20px)!important;margin:12px auto 22px!important;padding:16px 13px 20px!important}
  .eh-modebar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;white-space:nowrap!important;scrollbar-width:none!important}
  .eh-mode{flex:0 0 auto!important;min-height:38px!important;padding:7px 12px!important}
+}
+</style>
+<style id="everythinghub-search-results-polish">
+/* Clean, Google-familiar search experience beneath the signature artwork. */
+.eh-search-workspace{width:min(980px,calc(100% - 28px))!important;max-width:980px!important;margin:18px auto 34px!important;padding:18px 24px 28px!important;border:1px solid #dadce0!important;border-radius:16px!important;background:#fff!important;color:#202124!important;box-shadow:0 2px 12px #00000012!important}
+.eh-results-topline{display:flex!important;align-items:center!important;gap:11px!important;padding:0 0 14px!important;border-bottom:1px solid #e8eaed!important}
+.eh-results-mark{width:36px!important;height:36px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#082c22!important;color:#baff65!important;font-size:12px!important;font-weight:900!important}
+.eh-results-topline strong{display:block!important;color:#202124!important;font-size:14px!important}
+.eh-results-topline small{display:block!important;margin-top:2px!important;color:#70757a!important;font-size:11px!important}
+.eh-safe-label{margin-left:auto!important;color:#18865b!important;font-size:9px!important;font-weight:800!important;letter-spacing:1px!important}
+.eh-search-heading{padding:18px 0 4px!important}
+.eh-search-heading span{color:#18865b!important;font-size:10px!important;letter-spacing:1.7px!important;font-weight:800!important}
+.eh-search-heading h2{margin:5px 0!important;color:#202124!important;font-size:clamp(20px,3vw,25px)!important;font-weight:600!important;letter-spacing:-.4px!important}
+.eh-search-heading p{margin:0!important;max-width:700px!important;color:#5f6368!important;font-size:13px!important;line-height:1.55!important}
+.eh-modebar{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;overflow-x:auto!important;margin:14px 0 0!important;padding:0 0 11px!important;border-bottom:1px solid #dadce0!important;scrollbar-width:none!important}
+.eh-modebar::-webkit-scrollbar{display:none!important}
+.eh-mode{flex:0 0 auto!important;min-height:38px!important;padding:8px 13px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#5f6368!important;font-size:12px!important;font-weight:600!important;white-space:nowrap!important}
+.eh-mode.active{background:#e8f0fe!important;color:#1967d2!important;box-shadow:none!important}
+.eh-mode:hover{background:#f1f3f4!important;color:#202124!important;box-shadow:none!important}
+.eh-tools-row{display:flex!important;align-items:center!important;gap:10px!important;padding:13px 0 3px!important;color:#3c4043!important;font-size:12px!important;font-weight:650!important}
+.eh-tools-note{color:#70757a!important;font-size:11px!important;font-weight:400!important}
+.eh-results{display:block!important;min-height:130px!important;padding:8px 2px!important;background:#fff!important;color:#202124!important}
+.eh-results .eh-start-state{display:flex!important;align-items:flex-start!important;gap:13px!important;max-width:650px!important;padding:20px 5px!important;color:#5f6368!important}
+.eh-results .eh-start-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#f1f3f4!important;color:#18865b!important;font-size:25px!important}
+.eh-results .eh-start-state strong{display:block!important;margin:1px 0 5px!important;color:#202124!important;font-size:15px!important;font-weight:600!important}
+.eh-results .eh-start-state p{margin:0!important;color:#5f6368!important;font-size:13px!important;line-height:1.55!important}
+.eh-results .result{max-width:760px!important;background:#fff!important;color:#202124!important;border-bottom:1px solid #eee!important}
+.eh-results .result-copy>a{color:#1a0dab!important}
+.eh-results .result-copy p{color:#4d5156!important}
+@media(max-width:680px){
+ .eh-search-workspace{width:calc(100% - 20px)!important;margin:12px auto 22px!important;padding:15px 13px 20px!important;border-radius:14px!important}
+ .eh-results-topline{padding-bottom:12px!important}
+ .eh-search-heading{padding-top:15px!important}
+ .eh-search-heading h2{font-size:21px!important}
+ .eh-search-heading p{font-size:12px!important}
+ .eh-modebar{gap:2px!important}
+ .eh-mode{padding:7px 11px!important;min-height:38px!important}
+ .eh-tools-row{font-size:11px!important}
+ .eh-tools-note{font-size:10px!important}
+ .eh-results .eh-start-state{padding:16px 2px!important}
 }
 </style></body>
 </html>
