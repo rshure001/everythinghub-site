@@ -67,6 +67,19 @@
   let documentQuery = "";
   const shardCache = new Map();
 
+  function label(value) {
+    if (value && typeof value === "object") {
+      for (const key of ["en", "de", "fr", "it"]) {
+        const text = String(value[key] || "").trim();
+        if (text) return text;
+      }
+      for (const text of Object.values(value)) {
+        if (typeof text === "string" && text.trim()) return text.trim();
+      }
+      return "";
+    }
+    return String(value ?? "").trim();
+  }
   function safeLink(value) {
     try {
       const url = new URL(String(value || ""));
@@ -131,14 +144,14 @@
     );
   }
   function catalogMatches(item, query) {
-    return [item.title, item.publisher, item.catalog_type, item.subject, item.geography, item.subcategory_value]
+    return [label(item.title), item.publisher, item.catalog_type, item.subject, item.geography, item.subcategory_value]
       .some(value => String(value || "").toLocaleLowerCase().includes(query));
   }
   function renderCatalogCard(item, parentRoot) {
     const card = document.createElement("article");
     card.className = "eh-catalog-card";
     const title = document.createElement("strong");
-    title.textContent = item.title || "Untitled catalog";
+    title.textContent = label(item.title) || "Untitled catalog";
     const meta = document.createElement("div");
     meta.className = "eh-catalog-meta";
     const childCount = item.catalog_level === "root" ? subcatalogsFor(item).length : 0;
@@ -184,7 +197,7 @@
       grid.append(back);
       const heading = document.createElement("p");
       heading.className = "eh-catalog-status";
-      heading.textContent = selectedRoot.title + " · " + subcatalogsFor(selectedRoot).length.toLocaleString() + " public subcatalogs";
+      heading.textContent = label(selectedRoot.title) + " · " + subcatalogsFor(selectedRoot).length.toLocaleString() + " public subcatalogs";
       grid.append(heading);
       const all = subcatalogsFor(selectedRoot);
       const shown = all.slice(0, visibleCount);
@@ -195,7 +208,7 @@
       more.hidden = all.length <= shown.length;
       more.addEventListener("click", () => { visibleCount += 48; renderCatalogs(); });
       grid.append(more);
-      status.textContent = all.length.toLocaleString() + " public subcatalogs under " + selectedRoot.title;
+      status.textContent = all.length.toLocaleString() + " public subcatalogs under " + label(selectedRoot.title);
       return;
     }
     const allEligible = publicCatalogs();
@@ -228,7 +241,7 @@
     );
     detail.replaceChildren();
     const title = document.createElement("h3");
-    title.textContent = selectedCatalog.title || "Catalog entries";
+    title.textContent = label(selectedCatalog.title) || "Catalog entries";
     const note = document.createElement("p");
     note.textContent = matches.length.toLocaleString() + " searchable entries shown from this catalog. Source attribution is retained.";
     detail.append(title, note);
@@ -238,7 +251,7 @@
       const row = document.createElement("div");
       row.className = "eh-catalog-record";
       const name = document.createElement("strong");
-      name.textContent = doc.title || "Untitled entry";
+      name.textContent = label(doc.title) || "Untitled entry";
       const type = document.createElement("span");
       type.textContent = " · " + String(doc.record_type || "record");
       row.append(name, type);
@@ -290,7 +303,7 @@
       recordSearch.value = "";
       recordSearch.hidden = false;
       renderDocuments();
-      status.textContent = "Verified " + item.title + " · " + selectedDocuments.length.toLocaleString() + " searchable entries loaded.";
+      status.textContent =  "Verified " + label(item.title) + " · " + selectedDocuments.length.toLocaleString() + " searchable entries loaded.";
     } catch (error) {
       status.textContent = "Catalog could not be opened: " + (error && error.message ? error.message : "request failed");
     } finally {
@@ -341,7 +354,7 @@
           snippet: description.slice(0, 500),
           record_type: String(doc.record_type || "dataset"),
           source: String(doc.publisher || root.publisher || "Verified open-data catalog"),
-          catalog_title: String(root.title || ""),
+          catalog_title: label(root.title),
           catalog_id: String(root.catalog_id),
           catalog_ids: Array.isArray(doc.catalog_ids) ? doc.catalog_ids : [root.catalog_id],
           source_terms_url: String(root.source_terms_url || ""),
