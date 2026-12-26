@@ -78,7 +78,14 @@
       }
       return "";
     }
-    return String(value ?? "").trim();
+    const raw = String(value ?? "").trim();
+    if (raw.startsWith("{")) {
+      for (const key of ["en", "de", "fr", "it"]) {
+        const match = raw.match(new RegExp("['" + key + "'"]\\s*:\\s*['"]([^'"]*)"));
+        if (match && match[1].trim()) return match[1].trim();
+      }
+    }
+    return raw;
   }
   function safeLink(value) {
     try {
