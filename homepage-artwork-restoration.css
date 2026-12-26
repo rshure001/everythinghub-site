@@ -94,3 +94,22 @@ main>.discover-feed{
     font-size:12px!important;
   }
 }
+
+/* Google-style search presentation directly beneath the existing artwork.
+   Keep the artwork and hero untouched; remove the dark boxed search panel. */
+main>.eh-search-workspace,main>.eh-search-workspace.eh-compact-search{width:min(900px,calc(100% - 16px))!important;max-width:900px!important;margin:8px auto 10px!important;padding:0!important;background:transparent!important;color:#202124!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+main>.eh-search-workspace .eh-results-topline,main>.eh-search-workspace .eh-search-heading,main>.eh-search-workspace .eh-tools-row,main>.eh-search-workspace .eh-suggestions{display:none!important}
+main>.eh-search-workspace .eh-modebar{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:0!important;width:100%!important;min-height:46px!important;margin:0!important;padding:0 4px!important;overflow-x:auto!important;background:transparent!important;border:0!important;border-bottom:1px solid #dadce0!important;scrollbar-width:none}
+main>.eh-search-workspace .eh-modebar::-webkit-scrollbar{display:none}
+main>.eh-search-workspace .eh-mode{flex:0 0 auto!important;min-height:46px!important;padding:0 14px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#5f6368!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important;box-shadow:none!important}
+main>.eh-search-workspace .eh-mode.active,main>.eh-search-workspace .eh-mode:hover{color:#18865b!important;border-bottom-color:#18865b!important;background:transparent!important;box-shadow:none!important}
+main>.eh-search-workspace #results,main>.eh-search-workspace .eh-results,main>.eh-search-workspace #results:not(:empty),main>.eh-search-workspace .eh-results:not(:empty){display:block!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:8px 0 0!important;padding:0!important;overflow:visible!important;background:transparent!important;color:#202124!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+main>.eh-search-workspace #results:empty,main>.eh-search-workspace .eh-results:empty{display:none!important}
+main>.eh-search-workspace .eh-start-state{display:flex!important;align-items:center!important;gap:12px!important;padding:18px 4px!important;color:#5f6368!important;background:transparent!important;border:0!important}
+main>.eh-search-workspace .eh-start-state strong{color:#202124!important}
+main>.eh-search-workspace .eh-start-state p{color:#5f6368!important}
+main>.eh-search-workspace #results .result{background:transparent!important;border:0!important;border-bottom:1px solid #eceff1!important;border-radius:0!important;box-shadow:none!important;padding:15px 2px!important}
+main>.eh-search-workspace #results .result a{color:#1a0dab!important}
+main>.eh-search-workspace #results .result p{color:#4d5156!important}
+main>.eh-search-workspace #results .result .source{color:#5f6368!important}
+@media(max-width:700px){main>.eh-search-workspace,main>.eh-search-workspace.eh-compact-search{width:calc(100% - 12px)!important;margin:6px auto 8px!important}main>.eh-search-workspace .eh-mode{min-height:44px!important;padding:0 12px!important;font-size:12px!important}}
