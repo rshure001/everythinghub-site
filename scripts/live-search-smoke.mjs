@@ -25,7 +25,7 @@ async function verifyViewport(name, viewport) {
     const style = await form.evaluate(el => {
       const css = getComputedStyle(el);
       const inputCss = getComputedStyle(el.querySelector('input'));
-      return { className: el.className, backgroundImage: css.backgroundImage, backgroundColor: css.backgroundColor, inputColor: inputCss.color, buttonText: el.querySelector('button')?.textContent?.trim(), pageTitle: document.title, pageUrl: location.href };
+      return { className: el.className, position: css.position, parentClass: el.parentElement?.className || '', inputColor: inputCss.color, inputVisibility: inputCss.visibility, buttonText: el.querySelector('button')?.textContent?.trim(), pageTitle: document.title, pageUrl: location.href };
     });
     if (!String(style.className).split(/\s+/).includes('hero-live-search') || (!style.backgroundImage.includes('linear-gradient') && !style.backgroundColor.includes('rgb(8, 122, 67)'))) {
       throw new Error(`Search bar is not rendering its emerald gradient: ${JSON.stringify(style)}`);
