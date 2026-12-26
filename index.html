@@ -1464,5 +1464,18 @@ html,body,main{background-color:#020811!important}
  #results .search-tabs{gap:17px!important}
 }
 </style>
+
+<style id="everythinghub-prevent-artwork-preview">
+/* The master artwork is decorative homepage content, never a standalone image link. */
+.hero-art-wrap{position:relative!important}
+.hero-art-wrap>.approved-master-art{
+ pointer-events:none!important;
+ -webkit-user-drag:none!important;
+ user-select:none!important;
+ -webkit-user-select:none!important;
+ touch-action:pan-y!important;
+}
+.hero-art-wrap{ -webkit-touch-callout:none!important; }
+</style>
 </body>
 </html>
