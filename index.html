@@ -1624,5 +1624,17 @@ main>.eh-search-workspace .eh-results .result{background:#071923!important;color
 main>.eh-search-workspace .eh-results .result-copy>a{color:#9fc2ff!important}
 main>.eh-search-workspace .eh-results .result-copy p{color:#d0ded7!important}
 main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#caff9c!important}
-</style></body>
+</style>
+<style id="everythinghub-mobile-interaction-repair">
+/* Restore native touch/click targeting above decorative hero artwork. */
+.hero-art-wrap{isolation:isolate!important}
+.hero-art-wrap>.approved-master-art{pointer-events:none!important}
+.hero-art-wrap>#search.hero-live-search{pointer-events:auto!important;z-index:40!important;touch-action:manipulation!important}
+.hero-art-wrap>#search.hero-live-search input,
+.hero-art-wrap>#search.hero-live-search button{pointer-events:auto!important;touch-action:manipulation!important}
+.hero-art-wrap>.eh-image-category-overlay{pointer-events:none!important;z-index:41!important}
+.hero-art-wrap>.eh-image-category-overlay button{pointer-events:auto!important;touch-action:manipulation!important}
+.eh-modebar,.eh-modebar button,.tile,a,button,input,select,textarea,[role="button"]{touch-action:manipulation}
+</style>
+</body>
 </html>
