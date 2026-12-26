@@ -776,6 +776,18 @@ main,.hero,.dashboard,.eh-search-workspace,.eh-compact-search,.discover-feed,.li
 .hero-art-wrap{overflow:hidden!important;background:transparent!important}
 .approved-master-art{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important}
 </style>
+
+<style id="everythinghub-final-mobile-gap-fix">
+/* Remove legacy mobile bottom padding and collapse the space before Discover. */
+@media(max-width:700px){
+ html,body{margin:0!important;padding:0!important;background:#020811!important}
+ body{padding-bottom:0!important;min-height:0!important}
+ main{margin:0 auto!important;padding:0!important;padding-bottom:0!important}
+ main>.hero{margin:0!important;padding:0!important}
+ main>.eh-search-workspace,main>.eh-compact-search{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
+ main>.discover-feed{margin:0 auto 18px!important;padding-top:18px!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
