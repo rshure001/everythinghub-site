@@ -1477,5 +1477,38 @@ html,body,main{background-color:#020811!important}
 }
 .hero-art-wrap{ -webkit-touch-callout:none!important; }
 </style>
+
+<style id="everythinghub-hero-controls-v2">
+.hero-art-wrap{position:relative!important;max-width:709px!important;margin:0 auto!important;overflow:hidden!important;line-height:0!important}
+.hero-art-wrap>.approved-master-art{display:block!important;width:100%!important;height:auto!important;pointer-events:none!important}
+.hero-art-wrap>#search.hero-live-search{
+ position:absolute!important;left:3.5%!important;top:47.1%!important;width:93%!important;height:8.4%!important;
+ min-height:0!important;margin:0!important;padding:4px 7px 4px 7px!important;transform:none!important;
+ display:flex!important;align-items:center!important;z-index:6!important;box-sizing:border-box!important;
+}
+.hero-art-wrap>#search.hero-live-search input{padding-left:72px!important;font-size:clamp(13px,2.2vw,19px)!important}
+.hero-art-wrap>#search.hero-live-search button{min-width:15%!important;padding:0 8px!important}
+.eh-image-category-overlay{position:absolute!important;z-index:7!important;left:3.7%!important;top:57.7%!important;width:92.6%!important;height:22.8%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:1.8% 2.1%!important}
+.eh-image-category-overlay button{border:0!important;background:transparent!important;color:transparent!important;min-width:0!important;min-height:0!important;padding:0!important;cursor:pointer!important}
+.eh-search-workspace{width:min(900px,calc(100% - 24px))!important;margin:20px auto 30px!important;padding:22px 24px!important;background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;border-radius:16px!important;box-shadow:0 2px 14px #0002!important}
+.eh-search-heading h2{color:#202124!important}.eh-search-heading p{color:#5f6368!important}
+.eh-modebar{display:none!important}
+.eh-search-heading span{color:#18865b!important}
+.eh-results,.eh-results .result,.eh-results .eh-welcome{background:#fff!important;color:#202124!important}
+.eh-results .eh-welcome{color:#5f6368!important}.eh-results .eh-welcome strong{color:#202124!important}
+#results .result-copy>a{color:#1a0dab!important}#results .result-copy p{color:#4d5156!important}
+@media(max-width:680px){.hero-art-wrap{width:100%!important}.eh-search-workspace{width:calc(100% - 20px)!important;padding:17px 13px!important}}
+</style>
+<script id="everythinghub-live-image-controls">
+document.addEventListener('DOMContentLoaded',function(){
+ const wrap=document.querySelector('.hero-art-wrap');
+ const modes=[...document.querySelectorAll('.eh-modebar .eh-mode')];
+ if(!wrap||wrap.querySelector('.eh-image-category-overlay'))return;
+ const overlay=document.createElement('nav');overlay.className='eh-image-category-overlay';overlay.setAttribute('aria-label','Search categories');
+ const names=['Web','News','Images','Videos','Shopping','Places','Business','Research'];
+ names.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.title=name;b.addEventListener('click',()=>{if(modes[i])modes[i].click();document.querySelector('#q')?.focus()});overlay.appendChild(b)});
+ wrap.appendChild(overlay);
+});
+</script>
 </body>
 </html>
