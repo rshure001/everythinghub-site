@@ -1,106 +1,96 @@
-/* Final mobile composition: crop the embedded file-preview header, not the approved artwork. */
-main{width:100%!important;max-width:1440px!important;margin:0 auto 28px!important;padding:0!important;background:#020811!important}
-main>.hero{display:block!important;position:relative!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
-main>.hero>.hero-art-wrap{position:relative!important;display:block!important;width:100%!important;max-width:850px!important;height:auto!important;min-height:0!important;aspect-ratio:.91!important;overflow:hidden!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:0!important;background:#020811!important;line-height:0!important}
-main>.hero>.hero-art-wrap>img.approved-master-art{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;object-fit:cover!important;object-position:center bottom!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#020811!important;box-shadow:none!important;pointer-events:none!important}
-main>.hero>.hero-art-wrap>form#search.hero-live-search{position:absolute!important;left:4%!important;top:51.5%!important;display:flex!important;align-items:center!important;box-sizing:border-box!important;width:92%!important;height:8.5%!important;min-height:0!important;margin:0!important;padding:0 3%!important;gap:8px!important;border:0!important;border-radius:999px!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;z-index:20!important;line-height:normal!important}
-main>.hero>.hero-art-wrap>form#search.hero-live-search input{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:100%!important;margin:0!important;padding:0 2%!important;border:0!important;outline:0!important;background:transparent!important;background-color:transparent!important;color:#17251f!important;caret-color:#168a42!important;font-size:clamp(13px,3.2vw,20px)!important;box-shadow:none!important}
-main>.hero>.hero-art-wrap>form#search.hero-live-search input::placeholder{color:transparent!important;opacity:0!important}
-main>.hero>.hero-art-wrap>form#search.hero-live-search button{display:block!important;flex:0 0 14%!important;width:14%!important;height:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;background-color:transparent!important;color:transparent!important;box-shadow:none!important;opacity:0!important}
-main>.hero>.hero-art-wrap>nav.artwork-category-hotspots{position:absolute!important;left:5%!important;top:62.5%!important;display:grid!important;width:90%!important;height:21%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:5%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:21!important}
-main>.hero>.hero-art-wrap>nav.artwork-category-hotspots button{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;opacity:0!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important}
-main>.hero .tagline,main>.hero .featured-catalog{display:none!important}
-main>.eh-search-workspace{display:block!important;position:static!important;width:min(900px,100%)!important;max-width:900px!important;height:auto!important;min-height:0!important;margin:8px auto 18px!important;padding:0 12px 8px!important;border:0!important;border-radius:0!important;background:#020811!important;color:#eafff5!important;box-shadow:none!important;transform:none!important}
-main>.eh-search-workspace .eh-modebar{display:none!important}
-main>.eh-search-workspace #results:empty{display:none!important;min-height:0!important;margin:0!important;padding:0!important}
-main>.eh-search-workspace #results{min-height:0!important;background:#fff!important;color:#202124!important}
-@media(max-width:700px){main>.hero>.hero-art-wrap{width:100%!important;max-width:100%!important;aspect-ratio:.91!important}main>.eh-search-workspace{margin:8px auto 16px!important;padding:0 12px 8px!important}}
-
-/* Production visual repair: prevent an empty results region from rendering as a white band. */
+/* Final production layout correction: keep category tabs, remove the empty white results band. */
 main>.eh-search-workspace,
 main>.eh-search-workspace.eh-compact-search{
   display:block!important;
-  min-height:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:min(900px,calc(100% - 16px))!important;
+  max-width:900px!important;
   height:auto!important;
-  margin:0 auto 12px!important;
+  min-height:0!important;
+  margin:8px auto 12px!important;
   padding:0!important;
+  overflow:visible!important;
   background:transparent!important;
-  color:#effff6!important;
+  color:#eafff5!important;
   border:0!important;
+  border-radius:0!important;
   box-shadow:none!important;
 }
-main>.eh-search-workspace #results,
-main>.eh-search-workspace .eh-results{
-  display:block!important;
-  min-height:0!important;
-  height:auto!important;
-  margin:0 auto!important;
-  padding:0!important;
-  background:transparent!important;
-  color:#effff6!important;
+main>.eh-search-workspace .eh-modebar{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  width:100%!important;
+  min-height:42px!important;
+  overflow-x:auto!important;
+  margin:0!important;
+  padding:0 4px!important;
+  background:#071923!important;
   border:0!important;
-  box-shadow:none!important;
+  border-bottom:1px solid #1b9a69!important;
+}
+main>.eh-search-workspace .eh-mode{
+  display:inline-flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  padding:0 13px!important;
+  border:0!important;
+  border-bottom:3px solid transparent!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#c9e8d8!important;
+  font-size:13px!important;
+  font-weight:600!important;
+}
+main>.eh-search-workspace .eh-mode.active{
+  color:#aaff75!important;
+  border-bottom-color:#43ef29!important;
 }
 main>.eh-search-workspace #results:empty,
 main>.eh-search-workspace .eh-results:empty{
   display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+main>.eh-search-workspace #results:not(:empty),
+main>.eh-search-workspace .eh-results:not(:empty){
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:8px 0 0!important;
+  padding:12px!important;
+  background:#071923!important;
+  color:#eafff5!important;
+  border:1px solid #1b9a69!important;
+  border-radius:10px!important;
+}
+main>.discover-feed{
+  display:block!important;
+  margin:0 auto 18px!important;
 }
 @media(max-width:700px){
   main>.eh-search-workspace,
   main>.eh-search-workspace.eh-compact-search{
-    margin:0 auto 10px!important;
+    width:calc(100% - 12px)!important;
+    margin:6px auto 10px!important;
     padding:0!important;
   }
-}
-
-/* December 25 production correction: remove the stray market/ticker panel and collapse the blank gap before Discover. */
-html,body{background:#020811!important;background-color:#020811!important}
-body{margin:0!important}
-main{background:#020811!important;margin-bottom:0!important;padding-bottom:0!important}
-main>.eh-search-workspace,
-main>.eh-search-workspace.eh-compact-search{display:block!important;height:auto!important;min-height:0!important;margin:8px auto 16px!important;padding:0!important;overflow:visible!important}
-main>.discover-feed{display:block!important;margin:0 auto 22px!important}
-.ticker,.ticker:empty{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
-@media(max-width:700px){
- html,body{background:#020811!important}
- main{margin:0 auto!important;padding:0 0 8px!important}
- main>.hero{margin:0!important;padding:0 0 8px!important}
- main>.discover-feed{margin:0 auto 18px!important}
-}
-
-/* Final Google-style panel: show the mode tabs below the world artwork. */
-main>.eh-search-workspace .eh-modebar{
- display:flex!important;visibility:visible!important;opacity:1!important;
- flex-wrap:nowrap!important;justify-content:flex-start!important;gap:0!important;
- width:100%!important;overflow-x:auto!important;margin:0 0 8px!important;
- padding:0 4px!important;background:#fff!important;border-bottom:1px solid #dadce0!important;
-}
-main>.eh-search-workspace .eh-mode{
- display:inline-flex!important;visibility:visible!important;opacity:1!important;
- flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
- min-height:46px!important;padding:0 13px!important;border:0!important;
- border-bottom:3px solid transparent!important;border-radius:0!important;
- background:#fff!important;color:#5f6368!important;font-size:13px!important;font-weight:600!important;
-}
-main>.eh-search-workspace .eh-mode.active{
- color:#1a73e8!important;border-bottom-color:#1a73e8!important;
-}
-main>.eh-search-workspace #results:empty{
- display:block!important;visibility:visible!important;opacity:1!important;
- min-height:64px!important;margin:0!important;padding:18px 14px!important;
- background:#fff!important;color:#5f6368!important;border:0!important;
-}
-main>.eh-search-workspace #results:empty:before{
- content:"Search the web, explore images, news, videos and more. Your results will appear here.";
- display:block!important;color:#5f6368!important;font-size:14px!important;line-height:1.5!important;
-}
-main>.eh-search-workspace{
- display:block!important;visibility:visible!important;opacity:1!important;
- background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;
- border-radius:14px!important;box-shadow:0 2px 12px #0002!important;
- margin:10px auto 18px!important;padding:0 10px 8px!important;
-}
-@media(max-width:700px){
- main>.eh-search-workspace{width:calc(100% - 16px)!important;margin:10px auto 18px!important;padding:0 6px 6px!important}
- main>.eh-search-workspace .eh-mode{padding:0 11px!important;font-size:12px!important}
+  main>.eh-search-workspace .eh-mode{
+    min-height:40px!important;
+    padding:0 11px!important;
+    font-size:12px!important;
+  }
 }
