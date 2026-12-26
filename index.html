@@ -860,6 +860,7 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 </div>
 </section>
 <section class="eh-search-workspace eh-compact-search" aria-label="Search categories and results">
+ <div class="eh-search-heading"><span>EVERYTHING WITHIN REACH</span><h2>Search the web</h2><p>Explore websites, breaking news, images, videos, products, places, businesses and research.</p></div>
  <nav class="eh-modebar" aria-label="Search categories">
   <button class="eh-mode active" type="button" data-mode="web">Web</button><button class="eh-mode" type="button" data-mode="news">News</button><button class="eh-mode" type="button" data-mode="images">Images</button><button class="eh-mode" type="button" data-mode="videos">Videos</button><button class="eh-mode" type="button" data-mode="shopping">Shopping</button><button class="eh-mode" type="button" data-mode="places">Places</button><button class="eh-mode" type="button" data-mode="business">Business</button><button class="eh-mode" type="button" data-mode="research">Research</button>
  </nav>
@@ -1426,5 +1427,42 @@ html,body,main{background-color:#020811!important}
 </style>
 <link rel="stylesheet" href="/homepage-artwork-restoration.css">
 <script src="/homepage-artwork-restoration.js" defer></script>
+
+<style id="everythinghub-google-search-workspace">
+/* Google-familiar discovery workspace beneath the approved emerald hero. */
+.eh-search-workspace{
+ width:min(900px,calc(100% - 28px))!important;max-width:900px!important;
+ margin:16px auto 30px!important;padding:22px 24px 28px!important;
+ background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;
+ border-radius:16px!important;box-shadow:0 2px 14px #0002!important;
+}
+.eh-search-heading{padding:0 0 12px!important}
+.eh-search-heading span{color:#18865b!important;font-size:10px!important;letter-spacing:2px!important;font-weight:800!important}
+.eh-search-heading h2{margin:6px 0!important;color:#202124!important;font-size:25px!important;font-weight:600!important}
+.eh-search-heading p{margin:0!important;color:#5f6368!important;font-size:13px!important;line-height:1.5!important}
+.eh-modebar{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;margin:12px 0 14px!important;padding:0 0 13px!important;border-bottom:1px solid #e5e7eb!important}
+.eh-mode{min-height:38px!important;padding:8px 13px!important;background:#f8f9fa!important;color:#3c4043!important;border:1px solid #dadce0!important;border-radius:999px!important;font-size:12px!important;font-weight:650!important}
+.eh-mode.active,.eh-mode:hover{background:#e8f5ee!important;color:#137333!important;border-color:#18865b!important;box-shadow:none!important}
+.eh-results,.eh-results .result,.eh-results .eh-welcome{background:#fff!important;color:#202124!important}
+.eh-results{min-height:100px!important;padding:4px 2px!important}
+.eh-results .eh-welcome{padding:16px 0!important;color:#5f6368!important}
+.eh-results .eh-welcome strong{color:#202124!important}
+.eh-results .eh-welcome span{color:#5f6368!important}
+#results .search-tabs{display:flex!important;gap:22px!important;overflow-x:auto!important;border-bottom:1px solid #dadce0!important}
+#results .search-tab{color:#5f6368!important}
+#results .search-tab[aria-pressed="true"]{color:#18865b!important;border-bottom-color:#18865b!important}
+#results .result{max-width:760px!important;border-bottom:1px solid #eee!important}
+#results .result-copy>a{color:#1a0dab!important}
+#results .result-copy .source{color:#5f6368!important}
+#results .result-copy p{color:#4d5156!important}
+#results #moreResults{background:#f8f9fa!important;color:#3c4043!important;border:1px solid #dadce0!important}
+@media(max-width:680px){
+ .eh-search-workspace{width:calc(100% - 20px)!important;margin:12px auto 22px!important;padding:17px 13px 20px!important;border-radius:13px!important}
+ .eh-search-heading h2{font-size:21px!important}
+ .eh-modebar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ .eh-mode{min-height:40px!important;padding:7px 3px!important;font-size:11px!important}
+ #results .search-tabs{gap:17px!important}
+}
+</style>
 </body>
 </html>
