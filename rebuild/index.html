@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06130f">
+<meta name="description" content="Everything Hub — Everything within reach.">
+<title>Everything Hub — Everything Within Reach</title>
+<style>
+:root{color-scheme:dark;--bg:#06130f;--panel:#0b1d16;--green:#20e58a;--mint:#b8ffd9;--muted:#9bb9a8;--line:#1d4934}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f2fff7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;padding:0 24px;margin:auto}
+.brand{font-size:19px;font-weight:850;letter-spacing:.2px}.brand span{color:var(--green)}nav{display:flex;gap:22px}nav a{color:#c4d9cc;text-decoration:none;font-size:13px}
+main{max-width:1180px;margin:auto;padding:18px 24px 60px}
+.hero{display:flex;align-items:center;justify-content:center;min-height:300px;padding:12px 0 4px}
+.hero img{display:block;width:min(100%,760px);height:auto;max-height:390px;object-fit:contain;filter:drop-shadow(0 18px 40px #00e87818)}
+.intro{text-align:center;margin:0 auto 24px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.06;letter-spacing:-1.8px;margin:10px 0 9px}.intro p{color:var(--muted);font-size:15px;margin:0}
+.search-wrap{max-width:850px;margin:26px auto 14px}.searchbox{display:flex;align-items:center;gap:12px;border:2px solid #1b9d60;border-radius:18px;background:#fff;padding:7px 8px 7px 20px;box-shadow:0 0 0 5px #17d87912,0 12px 38px #0005}
+.searchbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#10251a;font-size:17px;padding:12px 0}.searchbox input::placeholder{color:#75877d}
+.searchbox button{flex:0 0 auto;border:0;border-radius:12px;padding:13px 24px;background:#087b45;color:white;font-weight:800;font-size:14px;cursor:pointer}.searchbox button:hover{background:#079956}
+.status{min-height:22px;text-align:center;color:#94b6a2;font-size:12px;margin:10px 0 18px}
+.categories{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:26px auto 36px}
+.category{border:1px solid var(--line);border-radius:14px;padding:17px 8px;text-align:center;background:linear-gradient(150deg,#0d251a,#081710);color:#e9fff1;text-decoration:none;transition:.18s}
+.category:hover{border-color:var(--green);transform:translateY(-2px);background:#103522}.category b{display:block;font-size:13px;margin-top:8px}.symbol{font-size:23px}
+.results{max-width:850px;margin:20px auto 0}.result{padding:17px 2px;border-bottom:1px solid #183426}.result a{color:#83eeb4;font-size:18px;text-decoration:none}.result a:hover{text-decoration:underline}.result small{display:block;color:#83b69a;margin:5px 0}.result p{color:#c2d4c9;line-height:1.5;font-size:14px;margin:5px 0}
+footer{border-top:1px solid #153324;padding:25px 24px;text-align:center;color:#799887;font-size:12px}
+@media(max-width:760px){header{height:58px;padding:0 16px}nav{gap:12px}nav a{font-size:12px}main{padding:10px 14px 42px}.hero{min-height:0;padding:0}.hero img{width:100%;max-height:none}.intro{margin:2px auto 18px}h1{font-size:34px}.intro p{font-size:13px}.search-wrap{margin:20px auto 10px}.searchbox{border-radius:15px;padding:5px 6px 5px 14px;gap:8px}.searchbox input{font-size:15px;padding:11px 0}.searchbox button{padding:12px 16px}.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px auto 28px}.category{padding:13px 5px}.category b{font-size:11px}.symbol{font-size:21px}}
+@media(max-width:380px){nav a:last-child{display:none}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">EVERYTHING <span>HUB</span></div><nav><a href="#explore">Explore</a><a href="#about">About</a></nav></header>
+<main>
+<section class="hero" aria-label="Everything Hub artwork"><img src="https://everythinghub-search-engine-4x25f8.v2.appdeploy.ai/resources/everythinghub-approved-octopus.png" alt="Approved emerald octopus artwork with glowing golden brain"></section>
+<section class="intro"><div class="eyebrow">Everything within reach</div><h1>One hub. Endless discovery.</h1><p>Search the world. Explore what matters. Find it here.</p></section>
+<section class="search-wrap" aria-label="Search Everything Hub"><form class="searchbox" id="searchForm"><input id="q" type="search" autocomplete="off" placeholder="Search anything…" aria-label="Search anything"><button type="submit">Search</button></form><div class="status" id="status" role="status">Search interface ready.</div></section>
+<section id="explore" class="categories" aria-label="Explore categories">
+<a class="category" href="#search" data-query="technology"><span class="symbol">⌘</span><b>Technology</b></a>
+<a class="category" href="#search" data-query="science"><span class="symbol">⚛</span><b>Science</b></a>
+<a class="category" href="#search" data-query="news"><span class="symbol">◉</span><b>News</b></a>
+<a class="category" href="#search" data-query="shopping"><span class="symbol">◇</span><b>Shopping</b></a>
+<a class="category" href="#search" data-query="travel"><span class="symbol">✈</span><b>Travel</b></a>
+<a class="category" href="#search" data-query="health"><span class="symbol">✚</span><b>Health</b></a>
+<a class="category" href="#search" data-query="culture"><span class="symbol">♫</span><b>Culture</b></a>
+<a class="category" href="#search" data-query="education"><span class="symbol">▤</span><b>Education</b></a>
+</section>
+<section class="results" id="results" aria-live="polite"></section>
+</main>
+<footer id="about">EVERYTHING HUB · Everything Within Reach</footer>
+<script>
+(function(){
+ const form=document.getElementById('searchForm'),input=document.getElementById('q'),status=document.getElementById('status'),results=document.getElementById('results');
+ let enginePromise=null;
+ function loadEngine(){
+  if(!enginePromise) enginePromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src='https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/public-search/search.js';script.onload=()=>window.EverythingHubSearch?resolve(window.EverythingHubSearch):reject(new Error('Search engine did not initialize'));script.onerror=()=>reject(new Error('Could not load search engine'));document.head.appendChild(script);
+  });
+  return enginePromise;
+ }
+ function safeUrl(value){try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)?u.href:null}catch{return null}}
+ function render(items){
+  results.replaceChildren();
+  if(!items.length){const p=document.createElement('p');p.textContent='No matching results were found.';results.append(p);return}
+  for(const item of items){const article=document.createElement('article');article.className='result';const a=document.createElement('a');a.href=safeUrl(item.url)||'#';a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title||item.url;const small=document.createElement('small');small.textContent=item.url;const p=document.createElement('p');p.textContent=item.snippet||item.description||'';article.append(a,small,p);results.append(article)}
+ }
+ async function search(value){
+  const query=value.trim();if(!query)return;
+  results.replaceChildren();status.textContent='Connecting to the independent search catalog…';
+  try{
+   const api=await loadEngine();
+   status.textContent='Loading and verifying the public search catalog. Large index; first load may take time…';
+   const engine=await api.create({onProgress:p=>{status.textContent='Verifying search index: '+p.loadedShards+' / '+p.totalShards+' data shards';}});
+   status.textContent='Searching '+engine.pageCount.toLocaleString()+' indexed pages.';
+   const found=engine.search(query,{limit:20});render(found);status.textContent=found.length+' results.';
+  }catch(error){status.textContent='Search is not available yet: '+error.message;const p=document.createElement('p');p.textContent='The homepage is available; the search catalog connection still needs validation.';results.append(p)}
+ }
+ form.addEventListener('submit',e=>{e.preventDefault();search(input.value)});
+ document.querySelectorAll('[data-query]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();input.value=a.dataset.query;search(input.value);window.scrollTo({top:document.querySelector('.search-wrap').offsetTop,behavior:'smooth'})}));
+})();
+</script>
+</body></html>
