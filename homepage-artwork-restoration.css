@@ -67,3 +67,40 @@ main>.discover-feed{display:block!important;margin:0 auto 22px!important}
  main>.hero{margin:0!important;padding:0 0 8px!important}
  main>.discover-feed{margin:0 auto 18px!important}
 }
+
+/* Final Google-style panel: show the mode tabs below the world artwork. */
+main>.eh-search-workspace .eh-modebar{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ flex-wrap:nowrap!important;justify-content:flex-start!important;gap:0!important;
+ width:100%!important;overflow-x:auto!important;margin:0 0 8px!important;
+ padding:0 4px!important;background:#fff!important;border-bottom:1px solid #dadce0!important;
+}
+main>.eh-search-workspace .eh-mode{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+ min-height:46px!important;padding:0 13px!important;border:0!important;
+ border-bottom:3px solid transparent!important;border-radius:0!important;
+ background:#fff!important;color:#5f6368!important;font-size:13px!important;font-weight:600!important;
+}
+main>.eh-search-workspace .eh-mode.active{
+ color:#1a73e8!important;border-bottom-color:#1a73e8!important;
+}
+main>.eh-search-workspace #results:empty{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ min-height:64px!important;margin:0!important;padding:18px 14px!important;
+ background:#fff!important;color:#5f6368!important;border:0!important;
+}
+main>.eh-search-workspace #results:empty:before{
+ content:"Search the web, explore images, news, videos and more. Your results will appear here.";
+ display:block!important;color:#5f6368!important;font-size:14px!important;line-height:1.5!important;
+}
+main>.eh-search-workspace{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;
+ border-radius:14px!important;box-shadow:0 2px 12px #0002!important;
+ margin:10px auto 18px!important;padding:0 10px 8px!important;
+}
+@media(max-width:700px){
+ main>.eh-search-workspace{width:calc(100% - 16px)!important;margin:10px auto 18px!important;padding:0 6px 6px!important}
+ main>.eh-search-workspace .eh-mode{padding:0 11px!important;font-size:12px!important}
+}
