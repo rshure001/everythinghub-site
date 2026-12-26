@@ -151,6 +151,7 @@
   let manifest = null;
   let visibleCount = 24;
   let selectedCatalog = null;
+  let selectedRoot = null;
   let selectedDocuments = [];
   let documentQuery = "";
   const shardCache = new Map();
@@ -213,39 +214,95 @@
       ["reviewed", "reviewed_per_dataset"].includes(item.source_terms_status)
     ).sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
   }
-  function renderCatalogs() {
-    const query = search.value.trim().toLocaleLowerCase();
-    const all = publicCatalogs().filter(item =>
-      [item.title, item.publisher, item.catalog_type, item.subject, item.geography]
-        .some(value => String(value || "").toLocaleLowerCase().includes(query))
+  function subcatalogsFor(root) {
+    return publicCatalogs().filter(item =>
+      item.catalog_level === "subcatalog" && item.parent_catalog_id === root.catalog_id
     );
-    grid.replaceChildren();
-    const shown = all.slice(0, visibleCount);
-    for (const item of shown) {
-      const card = document.createElement("article");
-      card.className = "eh-catalog-card";
-      const title = document.createElement("strong");
-      title.textContent = item.title || "Untitled catalog";
-      const meta = document.createElement("div");
-      meta.className = "eh-catalog-meta";
-      meta.textContent = [item.publisher, item.catalog_type, item.record_count + " entries", item.catalog_level]
-        .filter(Boolean).join(" · ");
-      const open = document.createElement("button");
-      open.type = "button";
+  }
+  function catalogMatches(item, query) {
+    return [item.title, item.publisher, item.catalog_type, item.subject, item.geography, item.subcategory_value]
+      .some(value => String(value || "").toLocaleLowerCase().includes(query));
+  }
+  function renderCatalogCard(item, parentRoot) {
+    const card = document.createElement("article");
+    card.className = "eh-catalog-card";
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Untitled catalog";
+    const meta = document.createElement("div");
+    meta.className = "eh-catalog-meta";
+    const childCount = item.catalog_level === "root" ? subcatalogsFor(item).length : 0;
+    meta.textContent = [
+      item.publisher,
+      item.catalog_type,
+      Number(item.record_count || 0).toLocaleString() + " entries",
+      item.catalog_level === "root" ? childCount.toLocaleString() + " subcatalogs" : (parentRoot ? "Under " + parentRoot.title : "")
+    ].filter(Boolean).join(" · ");
+    const open = document.createElement("button");
+    open.type = "button";
+    if (item.catalog_level === "root") {
+      open.textContent = "Browse " + childCount.toLocaleString() + " subcatalogs";
+      open.addEventListener("click", () => {
+        selectedRoot = item;
+        visibleCount = 24;
+        search.value = "";
+        renderCatalogs();
+      });
+    } else {
       open.textContent = "Open catalog";
       open.addEventListener("click", () => openCatalog(item, open));
-      card.append(title, meta, open);
-      grid.append(card);
+    }
+    card.append(title, meta, open);
+    grid.append(card);
+  }
+  function renderCatalogs() {
+    const query = search.value.trim().toLocaleLowerCase();
+    grid.replaceChildren();
+    if (selectedRoot && !query) {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.textContent = "← All source catalogs";
+      back.addEventListener("click", () => {
+        selectedRoot = null;
+        visibleCount = 24;
+        renderCatalogs();
+      });
+      grid.append(back);
+      const heading = document.createElement("p");
+      heading.className = "eh-catalog-status";
+      heading.textContent = selectedRoot.title + " · " + subcatalogsFor(selectedRoot).length.toLocaleString() + " public subcatalogs";
+      grid.append(heading);
+      const all = subcatalogsFor(selectedRoot);
+      const shown = all.slice(0, visibleCount);
+      for (const item of shown) renderCatalogCard(item, selectedRoot);
+      const more = document.createElement("button");
+      more.type = "button";
+      more.textContent = "Show more subcatalogs (" + Math.max(0, all.length - shown.length) + " remaining)";
+      more.hidden = all.length <= shown.length;
+      more.addEventListener("click", () => { visibleCount += 48; renderCatalogs(); });
+      grid.append(more);
+      status.textContent = all.length.toLocaleString() + " public subcatalogs under " + selectedRoot.title;
+      return;
+    }
+    const allEligible = publicCatalogs();
+    const roots = allEligible.filter(item => item.catalog_level === "root");
+    const matches = query
+      ? allEligible.filter(item => catalogMatches(item, query))
+      : roots;
+    const shown = matches.slice(0, visibleCount);
+    for (const item of shown) {
+      const parent = item.catalog_level === "subcatalog"
+        ? roots.find(root => root.catalog_id === item.parent_catalog_id) : null;
+      renderCatalogCard(item, parent);
     }
     const more = document.createElement("button");
     more.type = "button";
-    more.textContent = "Show more catalogs (" + Math.max(0, all.length - shown.length) + " remaining)";
-    more.hidden = all.length <= shown.length;
+    more.textContent = "Show more catalogs (" + Math.max(0, matches.length - shown.length) + " remaining)";
+    more.hidden = matches.length <= shown.length;
     more.addEventListener("click", () => { visibleCount += 48; renderCatalogs(); });
     grid.append(more);
-    status.textContent = all.length.toLocaleString() + " eligible catalogs · " +
-      Number(manifest.unique_public_records || 0).toLocaleString() + " searchable entries · " +
-      Number(manifest.public_record_memberships || 0).toLocaleString() + " catalog connections";
+    status.textContent = query
+      ? matches.length.toLocaleString() + " matching public catalogs · " + Number(manifest.unique_public_records || 0).toLocaleString() + " searchable entries"
+      : roots.length.toLocaleString() + " source catalogs · " + allEligible.filter(item => item.catalog_level === "subcatalog").length.toLocaleString() + " subcatalogs · " + Number(manifest.unique_public_records || 0).toLocaleString() + " searchable entries";
   }
   function renderDocuments() {
     if (!selectedCatalog) return;
