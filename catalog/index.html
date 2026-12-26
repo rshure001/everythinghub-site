@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Catalog — Everything Hub</title>
+<meta name="description" content="Browse source-linked entries in an eligible public Everything Hub catalog.">
+<style>
+:root{color-scheme:dark;background:#020811;color:#eafff5;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#092a36 0,#020811 62%,#010408 100%)}
+header{padding:16px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid #25ff9a55;background:#02080e}
+header a{color:#baff65;text-decoration:none;font-weight:850;font-size:20px}
+main{width:min(1040px,calc(100% - 24px));margin:26px auto 60px}
+.back{color:#aaff75;text-decoration:none;font-size:13px;font-weight:700}
+.hero{margin-top:18px;padding:22px;border:1px solid #25ff9a66;border-radius:18px;background:#061923}
+.eyebrow{color:#aaff75;font-size:11px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:10px 0;color:#f4fff8}
+.meta{color:#b9d9c8;font-size:13px;line-height:1.6}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input{flex:1 1 260px;min-width:0;padding:13px;border:1px solid #39836a;border-radius:10px;background:#03171d;color:#fff;font:inherit}
+.status{color:#f2d18d;font-size:13px}
+.subcats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.subcats a{padding:7px 10px;border:1px solid #39ff9a66;border-radius:999px;color:#baff75;text-decoration:none;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.card{padding:14px;border:1px solid #286c57;border-radius:13px;background:#061923;min-width:0}
+.card h2{margin:0 0 7px;font-size:16px;line-height:1.35;color:#f4fff8}
+.card p{margin:6px 0;color:#b9d9c8;font-size:13px;line-height:1.5}
+.card a{color:#aaff75;font-size:12px;font-weight:700}
+.pill{display:inline-block;margin:0 6px 7px 0;padding:4px 8px;border-radius:999px;background:#0a332a;color:#caff9c;font-size:10px}
+button{margin:16px 0;padding:10px 15px;border:1px solid #39ff9a;border-radius:999px;background:#063b2e;color:#eafff5;font-weight:750}
+button:disabled{opacity:.55}
+.note{color:#a8cabb;font-size:12px;line-height:1.5}
+@media(max-width:600px){.hero{padding:17px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="/">Everything Hub</a></header>
+<main>
+<a class="back" href="/">← Back to search</a>
+<section class="hero">
+<div class="eyebrow">Public source-linked catalog</div>
+<h1 id="title">Loading catalog…</h1>
+<p class="meta" id="meta"></p>
+<p class="note" id="terms"></p>
+</section>
+<div id="subcats" class="subcats"></div>
+<div class="controls"><input id="filter" type="search" placeholder="Search entries in this catalog" aria-label="Search catalog entries"></div>
+<p id="status" class="status" role="status">Loading and verifying catalog entries…</p>
+<div id="grid" class="grid"></div>
+<button id="more" hidden>Show more entries</button>
+</main>
+<script>
+(function(){
+"use strict";
+const BASE="https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/data/universal-catalog-indexes/";
+const params=new URLSearchParams(location.search),wanted=params.get("id")||"";
+const status=document.getElementById("status"),grid=document.getElementById("grid"),filter=document.getElementById("filter"),more=document.getElementById("more");
+let manifest=null,selected=null,documents=[],visible=30;
+const eligible=row=>row&&row.public_search_allowed===true&&row.record_level_clearance==="eligible_per_record"&&["reviewed","reviewed_per_dataset"].includes(row.source_terms_status);
+function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(className)n.className=className;return n;}
+function safeUrl(value){try{const u=new URL(String(value||""));return /^https?:$/.test(u.protocol)?u.href:"";}catch(_){return "";}}
+async function loadManifest(){const r=await fetch(BASE+"manifest.json",{cache:"no-store",mode:"cors"});if(!r.ok)throw new Error("Catalog manifest request failed (HTTP "+r.status+").");const d=await r.json();if(!d||!Array.isArray(d.catalog_indexes)||!Array.isArray(d.shards)||d.catalog_indexes.length!==d.catalog_count)throw new Error("Catalog manifest validation failed.");return d;}
+async function loadRoot(root){const descriptor=manifest.shards.find(x=>x.file===root.file);if(!descriptor)throw new Error("Catalog shard descriptor is missing.");const r=await fetch(BASE+root.file,{mode:"cors",cache:"force-cache"});if(!r.ok)throw new Error("Catalog shard request failed (HTTP "+r.status+").");const compressed=await r.arrayBuffer();if(compressed.byteLength!==descriptor.bytes)throw new Error("Catalog shard size verification failed.");const digest=await crypto.subtle.digest("SHA-256",compressed);const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==descriptor.sha256)throw new Error("Catalog shard integrity verification failed.");if(typeof DecompressionStream!=="function")throw new Error("This browser cannot decompress catalog data.");const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));const payload=JSON.parse(await new Response(stream).text());const row=payload.catalog_indexes.find(x=>x.catalog_id===root.catalog_id);if(!row||!Array.isArray(row.record_search_documents))throw new Error("Catalog search documents are missing.");return row.record_search_documents;}
+function renderSubcatalogs(){const target=document.getElementById("subcats");target.replaceChildren();if(selected.catalog_level!=="root")return;const children=manifest.catalog_indexes.filter(x=>eligible(x)&&x.catalog_level==="subcatalog"&&x.parent_catalog_id===selected.catalog_id);for(const child of children){const a=node("a",child.title);a.href="/catalog/?id="+encodeURIComponent(child.catalog_id);target.append(a);}}
+function render(){
+ const query=filter.value.trim().toLocaleLowerCase();
+ const matches=documents.filter(doc=>[doc.title,doc.description,doc.record_type,doc.search_text].some(v=>String(v||"").toLocaleLowerCase().includes(query)));
+ const shown=matches.slice(0,visible);grid.replaceChildren();
+ for(const doc of shown){
+  const card=node("article",undefined,"card");card.append(node("span",doc.record_type||"record","pill"));card.append(node("h2",doc.title||"Untitled entry"));
+  if(doc.description)card.append(node("p",String(doc.description).slice(0,320)));
+  const a=node("a","Open entry page");a.href="/entry/?id="+encodeURIComponent(doc.record_id);card.append(a);
+  const source=safeUrl(doc.source_url);if(source){const link=node("a"," · Original source");link.href=source;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+  grid.append(card);
+ }
+ status.textContent=matches.length.toLocaleString()+" eligible entries in this catalog"+(query?" matching your search":"")+". Showing "+shown.length+".";
+ more.hidden=matches.length<=shown.length;
+ more.textContent="Show more entries ("+Math.max(0,matches.length-shown.length).toLocaleString()+" remaining)";
+}
+async function main(){
+ if(!wanted)throw new Error("This catalog link is missing its catalog ID.");
+ manifest=await loadManifest();
+ selected=manifest.catalog_indexes.find(x=>x.catalog_id===wanted);
+ if(!eligible(selected))throw new Error("This catalog is not cleared for public browsing.");
+ let root=selected;
+ if(selected.catalog_level!=="root")root=manifest.catalog_indexes.find(x=>x.catalog_id===selected.parent_catalog_id);
+ if(!eligible(root)||root.catalog_level!=="root")throw new Error("The parent catalog is unavailable.");
+ documents=await loadRoot(root);
+ if(selected.catalog_level!=="root")documents=documents.filter(doc=>Array.isArray(doc.catalog_ids)&&doc.catalog_ids.includes(selected.catalog_id));
+ documents=documents.filter(doc=>doc&&doc.public_search_allowed===true&&safeUrl(doc.source_url));
+ document.getElementById("title").textContent=selected.title||"Catalog";
+ document.title=(selected.title||"Catalog")+" — Everything Hub";
+ document.getElementById("meta").textContent=[selected.publisher,selected.catalog_type,documents.length.toLocaleString()+" eligible entries",selected.geography].filter(Boolean).join(" · ");
+ const terms=safeUrl(selected.source_terms_url);if(terms){const a=node("a","Read source terms");a.href=terms;a.target="_blank";a.rel="noopener noreferrer";a.style.color="#aaff75";document.getElementById("terms").append(a);}
+ renderSubcatalogs();render();status.dataset.ready="true";
+}
+filter.addEventListener("input",()=>{visible=30;render();});
+more.addEventListener("click",()=>{visible+=30;render();});
+main().catch(error=>{status.textContent="Catalog page unavailable: "+(error&&error.message?error.message:"request failed");});
+})();
+</script>
+</body>
+</html>
