@@ -52,3 +52,15 @@ main>.eh-search-workspace .eh-results:empty{
     padding:0!important;
   }
 }
+
+/* Hide the redundant compact search workspace below the artwork.
+   The live search input and category hotspots are already overlaid on the hero. */
+main>.eh-search-workspace.eh-compact-search{
+  display:none!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+}
