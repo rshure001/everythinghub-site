@@ -1111,19 +1111,8 @@ async function getEverythingHubSearchEngine(query){
 }
 async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  const lanes={web:null,news:'news',images:'general',videos:'general',shopping:'business',places:'culture',business:'business',research:'science'};
- const [engineResult,catalogResult]=await Promise.allSettled([
-  getEverythingHubSearchEngine(query),
-  (async()=>{
-   const u=new URL(functionEndpoint('everything-hub-catalog-search'));
-   u.searchParams.set('q',query);u.searchParams.set('limit','20');u.searchParams.set('offset',String(offset));
-   if(lanes[mode])u.searchParams.set('tentacle',lanes[mode]);
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw Error('Catalog preview route '+response.status);
-   return await response.json();
-  })()
- ]);
- // A failed or unavailable static-index fetch must not block the independent public search fallback.
- const engine=engineResult.status==='fulfilled'?engineResult.value:null;
+ let engine=null;
+ try{engine=await getEverythingHubSearchEngine(query);}catch(_){}
  const all=engine?engine.search(query,{limit:50,lane:lanes[mode]||null}):[];
  let results=all.slice(offset,offset+20),count=all.length,indexedPages=engine?.candidatePageCount||0,hasMore=offset+20<all.length;
  const indexScan=engine?{
@@ -1152,7 +1141,7 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  }
  return {
   results,
-  catalogResults:catalogResult.status==='fulfilled'&&Array.isArray(catalogResult.value.catalogResults)?catalogResult.value.catalogResults:[],
+  catalogResults:[],
   count,totalMatches:count,indexedPages,hasMore,
   source,indexUpdatedAt:engine?.updatedAt||null,indexTransport:engine?.transport||'unavailable',
   indexScan
