@@ -1111,9 +1111,10 @@ async function getEverythingHubSearchEngine(query){
 }
 async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
  const lanes={web:null,news:'news',images:'general',videos:'general',shopping:'business',places:'culture',business:'business',research:'science'};
- let engine=null;
- try{engine=await getEverythingHubSearchEngine(query);}catch(_){}
- const all=engine?engine.search(query,{limit:50,lane:lanes[mode]||null}):[];
+ let engine;
+ try{engine=await getEverythingHubSearchEngine(query);}
+ catch(error){throw new Error('The free GitHub crawler index could not be loaded: '+String(error?.message||error));}
+ const all=engine.search(query,{limit:50,lane:lanes[mode]||null});
  let results=all.slice(offset,offset+20),count=all.length,indexedPages=engine?.candidatePageCount||0,hasMore=offset+20<all.length;
  const indexScan=engine?{
   candidateShardCount:engine.selectedShardCount||0,
@@ -1287,6 +1288,9 @@ form.addEventListener('submit',async e=>{
   if(publicResult.status==='fulfilled')addItems(publicResult.value);
   if(apiResult.status==='rejected'&&publicResult.status==='rejected'){
    out.innerHTML='<p>Everything Hub public search is temporarily unavailable. Please try again shortly.</p>';return;
+  }
+  if(apiResult.status==='rejected'&&publicResult.status==='fulfilled'&&!publicResult.value.length){
+   out.innerHTML='<p>The free GitHub crawler index is temporarily unavailable. No paid database fallback is being used. Please try again shortly.</p>';return;
   }
   render();
  }catch(error){if(requestId===searchRequestId)out.innerHTML='<p>Everything Hub search is temporarily unavailable. Please try again shortly.</p>';}
