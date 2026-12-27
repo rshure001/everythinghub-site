@@ -1122,23 +1122,10 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
   totalCandidatePageCount:engine.totalCandidatePageCount||0,
   candidateTruncated:Boolean(engine.candidateTruncated)
  }:null;
- let source='Everything Hub verified public crawler index';
- if(!all.length&&offset===0&&!['images','videos','news'].includes(mode)){
-  try{
-   const hints={web:'',shopping:' shopping products',places:' places maps',business:' companies businesses',research:' research studies papers'};
-   const u=new URL(functionEndpoint('everything-hub-independent-search'));
-   u.searchParams.set('q',query+(hints[mode]||''));
-   const response=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(response.ok){
-    const data=await response.json();
-    results=(data.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:mode,source:x.source||data.provider||'Bing RSS',origin:'Bing RSS independent fallback',score:0}));
-    count=Number(data.count)||results.length;
-    indexedPages=0;
-    hasMore=false;
-    if(results.length)source='Bing RSS independent fallback';
-   }
-  }catch(_){}
- }
+ // Core web, shopping, places, business and research search stays on the
+ // independently published GitHub crawler index. Do not depend on Supabase
+ // Edge Functions as a fallback: a database outage must not disable core search.
+ const source='Everything Hub verified public crawler index';
  return {
   results,
   catalogResults:[],
