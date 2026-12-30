@@ -1,0 +1,146 @@
+name: Website Graveyard — full dead-domain inventory
+
+on:
+  push:
+    branches:
+      - feature/dead-web-index-intake-clean
+    paths:
+      - .github/workflows/graveyard-full-dead-domain-index.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: graveyard-full-dead-domain-inventory
+  cancel-in-progress: false
+
+jobs:
+  build-full-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the isolated Graveyard branch
+        uses: actions/checkout@v4
+
+      - name: Install Zstandard
+        run: sudo apt-get update && sudo apt-get install -y zstd
+
+      - name: Download and verify all twenty source chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/chunks work/output
+          curl --fail --silent --show-error --retry 4 \
+            https://raw.githubusercontent.com/Crawlora-org/dead-web-index-data/main/data/manifest.json \
+            -o work/manifest.json
+          python - <<'PY'
+          import json, pathlib, subprocess, hashlib, concurrent.futures
+          manifest=json.loads(pathlib.Path("work/manifest.json").read_text())
+          chunks=manifest["chunks"]
+          assert len(chunks)==20, f"Expected 20 chunks, got {len(chunks)}"
+          def get(c):
+              dest=pathlib.Path("work/chunks")/c["file"]
+              url="https://github.com/Crawlora-org/dead-web-index-data/releases/download/v1.0.0/"+c["file"]
+              subprocess.run(["curl","--fail","--location","--silent","--show-error","--retry","4","--output",str(dest),url],check=True)
+              h=hashlib.sha256(dest.read_bytes()).hexdigest()
+              if h != c["sha256"]:
+                  raise SystemExit(f"SHA-256 mismatch for {c['file']}: {h}")
+              return {"file":c["file"],"bytes":dest.stat().st_size,"sha256":h,"expected_rows":c["rows"],"arm":c["arm"]}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              verified=list(pool.map(get,chunks))
+          pathlib.Path("work/verified-chunks.json").write_text(json.dumps({"run_id":manifest["run_id"],"verified":verified},indent=2)+"\n")
+          print(f"Verified {len(verified)} of {len(chunks)} source chunks for {manifest['run_id']}.")
+          PY
+
+      - name: Extract every dead record from both scan modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > work/build_inventory.py <<'PY'
+          import csv, gzip, json, pathlib, sqlite3, subprocess, sys
+          root=pathlib.Path("work")
+          db=sqlite3.connect(root/"dead-domains.sqlite")
+          db.execute("""CREATE TABLE domains (
+            domain TEXT PRIMARY KEY,
+            polite_dead INTEGER NOT NULL DEFAULT 0,
+            polite_reason TEXT, polite_rank INTEGER, polite_probed_at TEXT,
+            reachability_dead INTEGER NOT NULL DEFAULT 0,
+            reachability_reason TEXT, reachability_rank INTEGER, reachability_probed_at TEXT
+          )""")
+          manifest=json.loads((root/"manifest.json").read_text())
+          counts={"polite":{"rows_scanned":0,"dead_records":0},"reachability":{"rows_scanned":0,"dead_records":0}}
+          for chunk in manifest["chunks"]:
+              path=root/"chunks"/chunk["file"]
+              arm=chunk["arm"]
+              proc=subprocess.Popen(["zstd","-dc",str(path)],stdout=subprocess.PIPE,text=True,encoding="utf-8")
+              batch=[]
+              for line in proc.stdout:
+                  counts[arm]["rows_scanned"]+=1
+                  try: row=json.loads(line)
+                  except json.JSONDecodeError: raise SystemExit(f"Invalid JSON in {chunk['file']}")
+                  if row.get("outcome")!="dead": continue
+                  domain=str(row.get("domain","")).strip().lower().rstrip(".")
+                  if not domain: continue
+                  counts[arm]["dead_records"]+=1
+                  batch.append((domain,1,str(row.get("reason","")),int(row["rank"]) if row.get("rank") is not None else None,str(row.get("probed_at",""))))
+                  if len(batch)>=10000:
+                      db.executemany(f"""INSERT INTO domains(domain,{arm}_dead,{arm}_reason,{arm}_rank,{arm}_probed_at)
+                        VALUES(?,?,?,?,?) ON CONFLICT(domain) DO UPDATE SET
+                        {arm}_dead=1,{arm}_reason=excluded.{arm}_reason,
+                        {arm}_rank=excluded.{arm}_rank,{arm}_probed_at=excluded.{arm}_probed_at""",batch)
+                      db.commit(); batch.clear()
+              code=proc.wait()
+              if code: raise SystemExit(f"zstd failed for {chunk['file']}: {code}")
+              if batch:
+                  db.executemany(f"""INSERT INTO domains(domain,{arm}_dead,{arm}_reason,{arm}_rank,{arm}_probed_at)
+                    VALUES(?,?,?,?,?) ON CONFLICT(domain) DO UPDATE SET
+                    {arm}_dead=1,{arm}_reason=excluded.{arm}_reason,
+                    {arm}_rank=excluded.{arm}_rank,{arm}_probed_at=excluded.{arm}_probed_at""",batch)
+                  db.commit()
+              print(f"Processed {chunk['file']}: {counts[arm]['rows_scanned']:,} rows scanned so far.")
+          totals=db.execute("""SELECT COUNT(*),SUM(polite_dead),SUM(reachability_dead),
+            SUM(CASE WHEN polite_dead=1 AND reachability_dead=1 THEN 1 ELSE 0 END)
+            FROM domains""").fetchone()
+          out=root/"output"/"graveyard-dead-domains.csv.gz"
+          with gzip.open(out,"wt",encoding="utf-8",newline="") as f:
+              w=csv.writer(f)
+              w.writerow(["domain","polite_dead","polite_reason","polite_rank","polite_probed_at",
+                          "reachability_dead","reachability_reason","reachability_rank","reachability_probed_at"])
+              for row in db.execute("""SELECT domain,polite_dead,polite_reason,polite_rank,polite_probed_at,
+                reachability_dead,reachability_reason,reachability_rank,reachability_probed_at
+                FROM domains ORDER BY domain"""):
+                  w.writerow(row)
+          summary={
+            "source":"Crawlora Dead-Web Index v1.0.0",
+            "run_id":manifest["run_id"],
+            "source_repository":"https://github.com/Crawlora-org/dead-web-index-data",
+            "source_license":"Creative Commons Attribution 4.0 International (CC BY 4.0)",
+            "required_attribution":"Crawlora (2026), Crawlora Dead-Web Index, v1.0.0",
+            "method":"All 20 manifest-listed chunks downloaded and SHA-256 verified; every JSONL record scanned; only outcome=dead retained; domains merged across polite and reachability arms.",
+            "rows_scanned":counts,
+            "unique_dead_domains":totals[0],
+            "polite_dead_domains":totals[1] or 0,
+            "reachability_dead_domains":totals[2] or 0,
+            "dead_in_both_arms":totals[3] or 0,
+            "output_file":out.name,
+            "archive_availability_checked":False,
+            "rights_to_republish_archived_site_content":False
+          }
+          (root/"output"/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print(json.dumps(summary,indent=2))
+          db.close()
+          PY
+          python work/build_inventory.py
+
+      - name: Publish inventory as a downloadable workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-graveyard-full-dead-domain-inventory
+          path: |
+            work/output/graveyard-dead-domains.csv.gz
+            work/output/summary.json
+            work/verified-chunks.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
