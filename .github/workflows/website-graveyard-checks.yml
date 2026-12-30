@@ -12,6 +12,7 @@ on:
       - "salvage/website-graveyard-inventory"
       - "feature/archive-sources-expansion"
       - "feature/national-archive-discovery"
+      - "feature/dead-web-index-intake-clean"
     paths:
       - "website-graveyard/**"
       - "index.html"
@@ -37,3 +38,9 @@ jobs:
           node-version: "20"
       - name: Run archive resolver tests
         run: node --test website-graveyard/*.test.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Dead-Web intake tests
+        run: python -m unittest website-graveyard/test_deadweb_intake.py
