@@ -434,7 +434,7 @@
   const MAX_QUERY_INDEX_SHARD_BYTES = 2000000;
   const MAX_QUERY_INDEX_SHARD_UNCOMPRESSED_BYTES = 8000000;
 
-  async async function loadQueryDirectedCatalog(manifest, manifestUrl, fetcher, options) {
+  async function loadQueryDirectedCatalog(manifest, manifestUrl, fetcher, options) {
     const descriptor = manifest.query_index;
     if (!descriptor || descriptor.version !== 1 ||
         !Number.isSafeInteger(descriptor.shard_count) ||
