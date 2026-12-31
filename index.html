@@ -1636,5 +1636,40 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
  .hero-art-wrap>#search.hero-live-search input{font-size:14px!important;min-height:38px!important}
 }
 </style>
+
+<style id="everythinghub-free-route-final-search-repair">
+/* Keep the live search control aligned with the search slot in the approved artwork. */
+.hero-art-wrap{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.hero-art-wrap>#search.hero-live-search{
+ position:absolute!important;left:3.5%!important;top:61.7%!important;right:auto!important;bottom:auto!important;
+ width:93%!important;height:7.1%!important;min-height:0!important;margin:0!important;padding:0!important;
+ transform:none!important;display:flex!important;align-items:stretch!important;z-index:40!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;border-radius:999px!important;
+}
+.hero-art-wrap>#search.hero-live-search input{
+ display:block!important;flex:1 1 84%!important;width:84%!important;min-width:0!important;height:100%!important;
+ padding:0 12px 0 14%!important;background:rgba(255,255,255,.96)!important;
+ color:#10251b!important;-webkit-text-fill-color:#10251b!important;
+ font-size:clamp(13px,2.2vw,19px)!important;font-weight:600!important;
+ border:1px solid rgba(25,65,45,.16)!important;border-radius:999px 0 0 999px!important;
+ box-shadow:0 1px 5px rgba(0,0,0,.12)!important;opacity:1!important;
+}
+.hero-art-wrap>#search.hero-live-search input::placeholder{
+ color:#52685b!important;-webkit-text-fill-color:#52685b!important;opacity:1!important;
+}
+.hero-art-wrap>#search.hero-live-search button{
+ display:block!important;flex:0 0 16%!important;width:16%!important;height:100%!important;
+ min-width:0!important;padding:0!important;background:rgba(255,255,255,.96)!important;
+ color:#173a35!important;-webkit-text-fill-color:#173a35!important;
+ border:1px solid rgba(25,65,45,.16)!important;border-left:0!important;
+ border-radius:0 999px 999px 0!important;opacity:1!important;
+}
+.eh-image-category-overlay{pointer-events:none!important;z-index:41!important}
+.eh-image-category-overlay button{pointer-events:auto!important}
+@media(max-width:680px){
+ .hero-art-wrap>#search.hero-live-search{left:3.5%!important;top:61.7%!important;width:93%!important;height:7.1%!important}
+ .hero-art-wrap>#search.hero-live-search input{font-size:14px!important;padding-left:12%!important}
+}
+</style>
 </body>
 </html>
