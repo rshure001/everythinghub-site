@@ -658,6 +658,22 @@ main{margin:8px auto 36px!important}
   .eh-modebar{scroll-padding-inline:10px}
 }
 
+
+/* Final QA: retain the approved PNG's native dimensions and activate its eight printed category labels. */
+.approved-master-art{aspect-ratio:709/406!important;object-fit:contain!important;height:auto!important}
+.hero-art-wrap{position:relative!important}
+.artwork-category-hotspots{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;pointer-events:none!important}
+.artwork-category-hotspots button{position:absolute!important;display:block!important;width:24%!important;height:8.5%!important;min-height:18px!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;cursor:pointer!important;pointer-events:auto!important;color:transparent!important;font-size:0!important}
+.artwork-category-hotspots button:focus-visible{outline:2px solid #b6ff43!important;outline-offset:2px!important;background:#b6ff4320!important}
+.artwork-category-hotspots button:nth-child(1){left:2%;top:29%}
+.artwork-category-hotspots button:nth-child(2){left:2%;top:41%}
+.artwork-category-hotspots button:nth-child(3){left:2%;top:53%}
+.artwork-category-hotspots button:nth-child(4){left:2%;top:65%}
+.artwork-category-hotspots button:nth-child(5){right:2%;top:29%}
+.artwork-category-hotspots button:nth-child(6){right:2%;top:41%}
+.artwork-category-hotspots button:nth-child(7){right:2%;top:53%}
+.artwork-category-hotspots button:nth-child(8){right:2%;top:65%}
+@media(max-width:680px){.artwork-category-hotspots button{width:25%!important;height:9%!important;min-height:15px!important}}
 </style><link rel="canonical" href="https://everythinghub.ink/"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="website"><meta property="og:title" content="Everything Hub — Everything within reach"><meta property="og:description" content="Search the web, discover pictures and videos, explore places, businesses, news, shopping and research."><meta property="og:url" content="https://everythinghub.ink/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Everything Hub","url":"https://everythinghub.ink/","description":"A broad search and discovery engine for web pages, images, videos, news, places, businesses, shopping and research.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://everythinghub.ink/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <!-- Responsive layout repair: preserve approved artwork and search behavior. -->
 <style id="everythinghub-responsive-repair">
