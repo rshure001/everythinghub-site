@@ -828,21 +828,23 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 }
 </style>
 <style id="everythinghub-approved-art-hotspots-final-qa">
-/* Preserve the approved PNG's native 709 × 406 composition and align eight real controls to its printed category tiles. */
+/* Keep the approved master PNG at its native 709 × 406 proportions.
+   The overlay is confined to the artwork stage, not the search bar below it. */
 .hero-art-wrap{position:relative!important;isolation:isolate!important}
-.hero-art-wrap>.approved-master-art{display:block!important;width:100%!important;height:auto!important;aspect-ratio:709/406!important;object-fit:contain!important}
-.hero-art-wrap>.artwork-category-hotspots{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:30!important;pointer-events:none!important}
-.hero-art-wrap>.artwork-category-hotspots button{position:absolute!important;display:block!important;width:25.5%!important;height:10.8%!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;opacity:.01!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important}
-.hero-art-wrap>.artwork-category-hotspots button:focus-visible{opacity:1!important;outline:3px solid #b6ff43!important;outline-offset:2px!important;background:#b6ff4320!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(1){left:2.1%!important;top:18.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(2){left:2.1%!important;top:30.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(3){left:2.1%!important;top:42.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(4){left:2.1%!important;top:54.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(5){right:2.1%!important;top:18.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(6){right:2.1%!important;top:30.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(7){right:2.1%!important;top:42.8%!important}
-.hero-art-wrap>.artwork-category-hotspots button:nth-child(8){right:2.1%!important;top:54.8%!important}
-@media(max-width:680px){.hero-art-wrap>.artwork-category-hotspots button{height:10.8%!important;border-radius:6px!important}}
+.hero-art-wrap>.approved-art-stage{position:relative!important;display:block!important;width:100%!important;aspect-ratio:709/406!important;overflow:visible!important}
+.hero-art-wrap .approved-master-art{display:block!important;width:100%!important;height:100%!important;aspect-ratio:709/406!important;object-fit:contain!important}
+.hero-art-wrap .artwork-category-hotspots{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:30!important;pointer-events:none!important}
+.hero-art-wrap .artwork-category-hotspots button{position:absolute!important;display:block!important;width:25.5%!important;height:10.8%!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;opacity:.01!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important}
+.hero-art-wrap .artwork-category-hotspots button:focus-visible{opacity:1!important;outline:3px solid #b6ff43!important;outline-offset:2px!important;background:#b6ff4320!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(1){left:2.1%!important;top:18.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(2){left:2.1%!important;top:30.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(3){left:2.1%!important;top:42.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(4){left:2.1%!important;top:54.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(5){right:2.1%!important;top:18.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(6){right:2.1%!important;top:30.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(7){right:2.1%!important;top:42.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(8){right:2.1%!important;top:54.8%!important}
+@media(max-width:680px){.hero-art-wrap .artwork-category-hotspots button{height:10.8%!important;border-radius:6px!important}}
 </style>
 </head>
 <body>
@@ -862,7 +864,19 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 <main>
 <section class="hero">
   <div class="hero-art-wrap">
+    <div class="approved-art-stage">
     <img class="approved-master-art" src="https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/assets/everythinghub-approved.png" alt="Realistic emerald octopus with a glowing gold brain and eight detailed tentacles" />
+    <nav class="artwork-category-hotspots" aria-label="Explore Everything Hub categories">
+      <button type="button" data-mode="web" aria-label="Web search" title="Web search"></button>
+      <button type="button" data-mode="news" aria-label="News" title="News"></button>
+      <button type="button" data-mode="images" aria-label="Images" title="Images"></button>
+      <button type="button" data-mode="videos" aria-label="Videos" title="Videos"></button>
+      <button type="button" data-mode="shopping" aria-label="Shopping" title="Shopping"></button>
+      <button type="button" data-mode="places" aria-label="Places and maps" title="Places and maps"></button>
+      <button type="button" data-mode="business" aria-label="Business" title="Business"></button>
+      <button type="button" data-mode="research" aria-label="Research" title="Research"></button>
+    </nav>
+  </div>
     <form class="search hero-live-search" id="search">
       
       <input id="q" type="text" inputmode="search" aria-label="Search Everything Hub" placeholder="Search Everything within reach…" autocomplete="off"   />
@@ -990,6 +1004,9 @@ document.querySelectorAll('.arm[data-mode]').forEach(arm=>{
  const openMode=()=>{const mode=arm.dataset.mode;location.href='?mode='+encodeURIComponent(mode)};
  arm.addEventListener('click',openMode);
  arm.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openMode()}});
+});
+document.querySelectorAll('.artwork-category-hotspots button[data-mode]').forEach(button=>{
+ button.addEventListener('click',()=>{location.href='?mode='+encodeURIComponent(button.dataset.mode);});
 });
 
 
