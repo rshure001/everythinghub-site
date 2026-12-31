@@ -1615,5 +1615,26 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
 .hero-art-wrap>.eh-image-category-overlay button{pointer-events:auto!important;touch-action:manipulation!important}
 .eh-modebar,.eh-modebar button,.tile,a,button,input,select,textarea,[role="button"]{touch-action:manipulation}
 </style>
+
+<style id="everythinghub-crisp-search-input">
+/* Keep the approved master artwork unchanged; give the live input its own crisp readable surface. */
+.hero-art-wrap>#search.hero-live-search input{
+ background:rgba(255,255,255,.94)!important;
+ color:#10251b!important;
+ -webkit-text-fill-color:#10251b!important;
+ font-weight:600!important;
+ text-shadow:none!important;
+ border:1px solid rgba(25,65,45,.16)!important;
+ box-shadow:0 1px 5px rgba(0,0,0,.12)!important;
+}
+.hero-art-wrap>#search.hero-live-search input::placeholder{
+ color:#52685b!important;
+ -webkit-text-fill-color:#52685b!important;
+ opacity:1!important;
+}
+@media(max-width:680px){
+ .hero-art-wrap>#search.hero-live-search input{font-size:14px!important;min-height:38px!important}
+}
+</style>
 </body>
 </html>
