@@ -90,7 +90,34 @@ async function verifyViewport(name, viewport) {
       throw new Error('Entry page did not load catalog memberships and source links: ' + JSON.stringify(entryState));
     }
 
-    console.log(`PASS ${name}: homepage search returned ${outcome.count} cards; catalog "${catalogState.title}" loaded ${catalogState.entries} entries; entry page "${entryState.title}" displayed ${entryState.catalogLinks} catalog links and ${entryState.sourceLinks} source links.`);
+    const categories = [
+      { label: 'Web Search', mode: 'web' },
+      { label: 'News', mode: 'news' },
+      { label: 'Images', mode: 'images' },
+      { label: 'Video Hub', mode: 'videos' },
+      { label: 'Shopping', mode: 'shopping' },
+      { label: 'Local & Travel', mode: 'places' },
+      { label: 'Resources', mode: 'business' },
+      { label: 'Learning', mode: 'research' }
+    ];
+    for (const category of categories) {
+      const homeResponse = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      if (!homeResponse || !homeResponse.ok()) throw new Error(`Category test homepage HTTP status: ${homeResponse?.status() ?? 'no response'}`);
+      const hotspot = page.locator(`nav.artwork-category-hotspots button[data-mode="${category.mode}"]`);
+      await hotspot.waitFor({ state: 'visible' });
+      const accessibleName = await hotspot.getAttribute('aria-label');
+      if (accessibleName !== category.label) {
+        throw new Error(`Category label mismatch for ${category.mode}: expected "${category.label}", got "${accessibleName}"`);
+      }
+      await hotspot.click();
+      await page.waitForURL(url => url.searchParams.get('mode') === category.mode, { timeout: 15000 });
+      const activeMode = await page.locator('.eh-modebar .eh-mode.active').getAttribute('data-mode');
+      if (activeMode !== category.mode) {
+        throw new Error(`Category "${category.label}" routed to ${new URL(page.url()).searchParams.get('mode')} but active filter is ${activeMode}`);
+      }
+    }
+
+    console.log(`PASS ${name}: homepage search returned ${outcome.count} cards; catalog "${catalogState.title}" loaded ${catalogState.entries} entries; entry page "${entryState.title}" displayed ${entryState.catalogLinks} catalog links and ${entryState.sourceLinks} source links; all eight artwork category clicks routed correctly.`);
   } catch (error) {
     failures.push(`${name}: ${error.message}`);
     const engineDiagnostic = await page.evaluate(async queryText => {
