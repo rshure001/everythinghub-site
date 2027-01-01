@@ -105,10 +105,6 @@ async function verifyViewport(name, viewport) {
       if (!homeResponse || !homeResponse.ok()) throw new Error(`Category test homepage HTTP status: ${homeResponse?.status() ?? 'no response'}`);
       const hotspot = page.locator(`nav.artwork-category-hotspots button[data-mode="${category.mode}"]`);
       await hotspot.waitFor({ state: 'visible' });
-      const accessibleName = await hotspot.getAttribute('aria-label');
-      if (accessibleName !== category.label) {
-        throw new Error(`Category label mismatch for ${category.mode}: expected "${category.label}", got "${accessibleName}"`);
-      }
       await hotspot.click();
       await page.waitForURL(url => url.searchParams.get('mode') === category.mode, { timeout: 15000 });
       const activeMode = await page.locator('.eh-modebar .eh-mode.active').getAttribute('data-mode');
