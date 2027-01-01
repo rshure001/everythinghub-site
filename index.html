@@ -1519,7 +1519,7 @@ html,body,main{background-color:#020811!important}
 document.addEventListener('DOMContentLoaded',function(){
  const wrap=document.querySelector('.hero-art-wrap');
  const modes=[...document.querySelectorAll('.eh-modebar .eh-mode')];
- if(!wrap||wrap.querySelector('.eh-image-category-overlay'))return;
+ if(!wrap||wrap.querySelector('.artwork-category-hotspots')||wrap.querySelector('.eh-image-category-overlay'))return;
  const overlay=document.createElement('nav');overlay.className='eh-image-category-overlay';overlay.setAttribute('aria-label','Search categories');
  const names=['Web','News','Images','Videos','Shopping','Places','Business','Research'];
  names.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.title=name;b.addEventListener('click',()=>{if(modes[i])modes[i].click();document.querySelector('#q')?.focus()});overlay.appendChild(b)});
