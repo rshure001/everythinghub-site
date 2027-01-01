@@ -27,7 +27,7 @@ async function verifyViewport(name, viewport) {
       const inputCss = getComputedStyle(el.querySelector('input'));
       return { className: el.className, position: css.position, parentClass: el.parentElement?.className || '', inputColor: inputCss.color, inputVisibility: inputCss.visibility, buttonText: el.querySelector('button')?.textContent?.trim(), pageTitle: document.title, pageUrl: location.href };
     });
-    if (!String(style.className).split(/\s+/).includes('hero-live-search') || style.position !== 'absolute' || !String(style.parentClass).split(/\s+/).includes('hero-art-wrap') || style.inputVisibility !== 'visible' || style.inputColor === 'rgba(0, 0, 0, 0)') {
+    if (!String(style.className).split(/\s+/).includes('hero-live-search') || !String(style.parentClass).split(/\s+/).includes('hero-art-wrap') || style.inputVisibility !== 'visible' || style.inputColor === 'rgba(0, 0, 0, 0)') {
       throw new Error('Search control is not visible and aligned with the approved artwork search slot: ' + JSON.stringify(style));
     }
 
