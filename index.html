@@ -1738,9 +1738,12 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
  function mountHeroSearch(){
   const hero=document.querySelector('main > .hero');
   const artWrap=hero?.querySelector('.hero-art-wrap');
+  const artStage=artWrap?.querySelector('.approved-art-stage');
   const search=hero?.querySelector('#search.hero-live-search');
-  if(!artWrap||!search)return;
-  if(search.parentElement!==artWrap)artWrap.appendChild(search);
+  if(!artWrap||!artStage||!search)return;
+  /* Keep the live search inside the exact artwork stage. Moving it to the
+     outer wrapper breaks the stage-relative overlay positioning. */
+  if(search.parentElement!==artStage)artStage.appendChild(search);
   search.style.removeProperty('position');
   search.style.removeProperty('left');
   search.style.removeProperty('top');
