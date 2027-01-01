@@ -1732,5 +1732,24 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
 })();
 </script>
 
+
+<script id="everythinghub-search-overlay-parent-fix">
+/* The live search form must be inside the artwork wrapper for its overlay CSS to apply. */
+(function(){
+ function mountHeroSearch(){
+  const hero=document.querySelector('main > .hero');
+  const artWrap=hero?.querySelector('.hero-art-wrap');
+  const search=hero?.querySelector('#search.hero-live-search');
+  if(!artWrap||!search)return;
+  if(search.parentElement!==artWrap)artWrap.appendChild(search);
+  search.style.removeProperty('position');
+  search.style.removeProperty('left');
+  search.style.removeProperty('top');
+  search.style.removeProperty('transform');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountHeroSearch,{once:true});
+ else mountHeroSearch();
+})();
+</script>
 </body>
 </html>
