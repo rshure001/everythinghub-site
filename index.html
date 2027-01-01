@@ -1712,5 +1712,32 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
  .hero-art-wrap>#search.hero-live-search button{min-width:76px!important;padding:0 13px!important;font-size:12px!important}
 }
 </style>
+
+<script id="everythinghub-search-workspace-placement-guard">
+/* Keep the real search workspace immediately after the approved hero artwork. */
+(function(){
+ function placeSearchWorkspace(){
+  const main=document.querySelector('main');
+  const hero=main?.querySelector(':scope > .hero');
+  const workspace=main?.querySelector(':scope > .eh-search-workspace');
+  const discover=main?.querySelector(':scope > .discover-feed');
+  if(!main||!hero||!workspace)return;
+  if(hero.nextElementSibling!==workspace)hero.insertAdjacentElement('afterend',workspace);
+  if(discover&&workspace.nextElementSibling!==discover)workspace.insertAdjacentElement('afterend',discover);
+  workspace.hidden=false;
+  workspace.removeAttribute('hidden');
+  workspace.style.setProperty('display','block','important');
+  workspace.style.setProperty('visibility','visible','important');
+  workspace.style.setProperty('opacity','1','important');
+  workspace.style.setProperty('position','relative','important');
+  workspace.style.setProperty('height','auto','important');
+  workspace.style.setProperty('min-height','110px','important');
+  workspace.style.setProperty('overflow','visible','important');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeSearchWorkspace,{once:true});
+ else placeSearchWorkspace();
+})();
+</script>
+
 </body>
 </html>
