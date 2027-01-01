@@ -113,6 +113,41 @@ async function commons(query, type) {
   });
 }
 
+async function internetArchiveVideos(query) {
+  const params = new URLSearchParams();
+  params.set("q", "mediatype:movies AND (" + query + ")");
+  for (const field of ["identifier", "title", "description", "creator", "year"]) params.append("fl[]", field);
+  params.set("rows", "24");
+  params.set("page", "1");
+  params.set("output", "json");
+  const response = await fetch("https://archive.org/advancedsearch.php?" + params, {
+    headers: { Accept: "application/json", "User-Agent": "EverythingHub/1.0 (media discovery)" },
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!response.ok) return [];
+  const body = await response.json();
+  return (body?.response?.docs || []).flatMap((doc) => {
+    const identifier = String(doc.identifier || "").trim();
+    if (!identifier) return [];
+    const pageUrl = "https://archive.org/details/" + encodeURIComponent(identifier);
+    const title = plain(doc.title || identifier);
+    const description = plain(doc.description || "").slice(0, 320);
+    return [{
+      title, pageUrl,
+      imageUrl: "https://archive.org/services/img/" + encodeURIComponent(identifier),
+      thumbnailUrl: "https://archive.org/services/img/" + encodeURIComponent(identifier),
+      videoUrl: "",
+      description,
+      mediaType: "video",
+      source: "Internet Archive",
+      creator: plain(doc.creator || "") || null,
+      credit: plain(doc.creator || "") || null,
+      license: null, licenseUrl: null, attributionRequired: null,
+      usageRights: "Rights vary by item; review the Internet Archive item page before reuse",
+    }];
+  });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", CACHE);
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -123,18 +158,20 @@ module.exports = async function handler(req, res) {
   const query = String(req.query?.q || "").trim().slice(0, 120);
   const type = req.query?.type === "video" ? "video" : "image";
   if (query.length < 2) return res.status(200).json({ query, type, results: [], count: 0 });
-  const [bingResult, commonsResult] = await Promise.allSettled([bing(query, type), commons(query, type)]);
+  const [bingResult, commonsResult, archiveResult] = await Promise.allSettled([bing(query, type), commons(query, type), type === "video" ? internetArchiveVideos(query) : Promise.resolve([])]);
   const bingResults = bingResult.status === "fulfilled" ? bingResult.value : [];
   const commonsResults = commonsResult.status === "fulfilled" ? commonsResult.value : [];
+  const archiveResults = archiveResult.status === "fulfilled" ? archiveResult.value : [];
   const seen = new Set();
-  const results = [...commonsResults.slice(0, 8), ...bingResults, ...commonsResults.slice(8)]
+  const candidates = type === "video" ? [...archiveResults, ...commonsResults, ...bingResults] : [...commonsResults.slice(0, 8), ...bingResults, ...commonsResults.slice(8)];
+  const results = candidates
     .filter((item) => {
       if (!item?.pageUrl || seen.has(item.pageUrl)) return false;
       seen.add(item.pageUrl);
       return true;
     }).slice(0, 24);
   const sources = new Set(results.map((item) => item.source));
-  const provider = ["Wikimedia Commons", type === "video" ? "Bing Videos" : "Bing Images"].filter((name) => sources.has(name)).join(" + ") || null;
+  const provider = ["Internet Archive", "Wikimedia Commons", type === "video" ? "Bing Videos" : "Bing Images"].filter((name) => sources.has(name)).join(" + ") || null;
   return res.status(200).json({
     query, type, results, count: results.length, provider,
     independentOfSupabase: true,
