@@ -32,8 +32,9 @@ async function verifyViewport(name, viewport) {
     }
 
     const box = await form.boundingBox();
-    if (!box || box.x < 0 || box.x + box.width > viewport.width + 1) {
-      throw new Error('Search bar is outside the viewport.');
+    const wrapBox = await page.locator('.hero-art-wrap').boundingBox();
+    if (!box || !wrapBox || box.x < 0 || box.x + box.width > viewport.width + 1 || box.x < wrapBox.x - 1 || box.x + box.width > wrapBox.x + wrapBox.width + 1 || box.y < wrapBox.y - 1 || box.y + box.height > wrapBox.y + wrapBox.height + 1) {
+      throw new Error('Search bar is outside the artwork container or viewport.');
     }
 
     await input.fill(query);
