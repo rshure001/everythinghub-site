@@ -1071,7 +1071,8 @@ async function loadDiscoverFeed(topic='world'){
    const title=esc(a.title),source=esc(a.source||host(a.url));
    const stamp=Date.parse(a.publishedAt||'');
    const date=Number.isFinite(stamp)?new Date(stamp).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Latest';
-   return '<a class="discover-card" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(img!=='#'?'<img class="discover-image" loading="lazy" src="'+img+'" alt="" referrerpolicy="no-referrer">':'<div class="discover-image" aria-hidden="true"></div>')+'<div class="discover-card-body"><h3>'+title+'</h3><div class="discover-meta"><span class="discover-source">'+source+'</span><span class="discover-dot">·</span><span>'+date+'</span></div></div></a>';
+   const hasImage=img!=='#';
+   return '<a class="discover-card'+(hasImage?'':' discover-card-text-only')+'" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(hasImage?'<img class="discover-image" loading="lazy" src="'+img+'" alt="" referrerpolicy="no-referrer">':'')+'<div class="discover-card-body"><h3>'+title+'</h3><div class="discover-meta"><span class="discover-source">'+source+'</span><span class="discover-dot">·</span><span>'+date+'</span></div></div></a>';
   }).join('');
  }catch(error){
   target.dataset.error=String(error).slice(0,180);
@@ -1848,5 +1849,20 @@ main > .hero > .hero-art-wrap > .approved-art-stage > #search.hero-live-search b
 }
 </style>
 
+
+<style id="everythinghub-approved-artwork-and-discovery-final-repair">
+/* Preserve the approved portrait artwork at its native aspect ratio. */
+main>.hero>.hero-art-wrap>.approved-art-stage{position:relative!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;overflow:visible!important}
+main>.hero>.hero-art-wrap>.approved-art-stage>.approved-master-art{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important}
+/* The only live input overlays the printed search slot; its placeholder stays transparent so artwork text is not doubled. */
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search{position:absolute!important;left:2.5%!important;top:48%!important;right:auto!important;bottom:auto!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center!important;z-index:60!important;width:95%!important;height:9.5%!important;min-height:0!important;margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search input{display:block!important;flex:1 1 85%!important;width:85%!important;min-width:0!important;height:100%!important;margin:0!important;padding:0 2% 0 14%!important;border:0!important;border-radius:999px!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#173326!important;-webkit-text-fill-color:#173326!important;font:600 clamp(12px,2.2vw,17px)/1 Arial,sans-serif!important;text-shadow:none!important}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search button{display:block!important;flex:0 0 15%!important;width:15%!important;min-width:0!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+.discover-card-text-only{min-height:0!important;display:block!important;background:#fff!important}
+.discover-card-text-only .discover-card-body{min-height:126px!important;padding:16px 17px 14px!important}
+.discover-card-text-only h3{font-size:15px!important;line-height:1.42!important}
+@media(max-width:680px){main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search{left:2.5%!important;top:48%!important;width:95%!important;height:9.5%!important}.discover-card-text-only .discover-card-body{min-height:112px!important;padding:13px!important}.discover-card-text-only h3{font-size:14px!important}}
+</style>
 </body>
 </html>
