@@ -1171,28 +1171,20 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
 }
 async function searchPublicSources(query,mode=selectedMode){
  if(mode==='images'||mode==='videos'){
-  const mediaType=mode==='videos'?'video':'image';
-  const u=new URL(functionEndpoint('everything-hub-media-search'));
-  u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true)
-   .map(x=>({
-    ...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,
-    snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',
-    source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',
-    licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',
-    attributionRequired:x.attributionRequired,score:0
-   }));
+  const mediaType=mode==='videos'?'video':'image',u=new URL(functionEndpoint('everything-hub-media-search'));u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
+  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);const d=await r.json();
+  return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true).map(x=>({...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',attributionRequired:x.attributionRequired,score:0}));
  }
  if(mode==='news'){
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));
-  u.searchParams.set('q',query);
-  const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Everything Hub independent news '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
+  const u=new URL(functionEndpoint('everything-hub-independent-search'));u.searchParams.set('q',query);const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub independent news '+r.status);const d=await r.json();return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
+ }
+ if(mode==='research'){
+  const u=new URL('https://api.openalex.org/works');u.searchParams.set('search',query);u.searchParams.set('per-page','20');u.searchParams.set('sort','relevance_score:desc');u.searchParams.set('select','id,doi,title,publication_year,authorships,primary_location,open_access,cited_by_count');const r=await fetch(u,{headers:{accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('OpenAlex research search '+r.status);const d=await r.json();
+  return (d.results||[]).flatMap(w=>{const loc=w.primary_location||{},url=w.doi||loc.landing_page_url||w.id;if(!w.title||!url)return [];const authors=(w.authorships||[]).slice(0,3).map(a=>a.author?.display_name).filter(Boolean).join(', ');return [{title:w.title,url,snippet:[authors,w.publication_year,loc.source?.display_name,w.open_access?.is_oa?'Open access':'Access varies'].filter(Boolean).join(' · '),source:loc.source?.display_name||'OpenAlex',origin:'OpenAlex scholarly works',mediaType:'research',score:0}];});
+ }
+ if(mode==='places'||mode==='business'){
+  const u=new URL('https://photon.komoot.io/api/');u.searchParams.set('q',query);u.searchParams.set('limit','20');u.searchParams.set('lang','en');const r=await fetch(u,{headers:{accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('OpenStreetMap place search '+r.status);const d=await r.json(),allowed=mode==='business'?new Set(['amenity','shop','office','tourism','healthcare','craft']):new Set(['amenity','shop','office','tourism','leisure','historic','healthcare','education','craft','natural']);
+  return (d.features||[]).flatMap(f=>{const p=f.properties||{},coords=f.geometry?.coordinates||[],lon=Number(coords[0]),lat=Number(coords[1]),name=String(p.name||'').trim(),key=String(p.osm_key||''),osmType=({N:'node',W:'way',R:'relation'})[String(p.osm_type||'')],osmId=String(p.osm_id||'');if(!name||!allowed.has(key)||!osmType||!osmId||!Number.isFinite(lat)||!Number.isFinite(lon))return [];const url='https://www.openstreetmap.org/'+osmType+'/'+osmId,address=[p.housenumber,p.street,p.city||p.locality,p.state,p.postcode,p.country].filter(Boolean).join(', ');return [{title:name,url,snippet:[key+(p.osm_value?': '+p.osm_value:''),address].filter(Boolean).join(' — '),source:'OpenStreetMap',origin:'Photon / OpenStreetMap',mediaType:mode,latitude:lat,longitude:lon,score:0}];});
  }
  return [];
 }
@@ -1232,17 +1224,18 @@ form.addEventListener('submit',async e=>{
   }
  };
  const loadApiPage=async(page)=>{
+  if(mode==='shopping')return [];
   const offset=(page-1)*20;
   const d=await searchCrawlerIndex(q,offset,mode);
   if(page===1)searchScan=d.indexScan||null;
   apiHasMore=Boolean(d.hasMore)||(Number(d.totalMatches)>offset+(d.results||[]).length);
   totalIndexed=Number(d.indexedPages)||Number(d.indexed_pages)||totalIndexed;
-  const mediaMode=mode==='images'||mode==='videos'||mode==='news';
+  const mediaMode=mode==='images'||mode==='videos';
   const catalogResults=(page===1?(d.catalogResults||[]):[]).map(x=>{
    const snippet=x.snippet||x.description||'Candidate catalog preview; source terms and reuse rights have not been reviewed.';
-   return {...x,title:x.title||x.catalog_title||x.catalog_id||'Catalog candidate',url:x.url||x.source_url||'',snippet,description:snippet,source:x.source||'Everything Hub Catalog Preview',origin:x.origin||'Everything Hub Catalog Preview',mediaType:mode==='news'?'news':(mediaMode?'web':mode),score:Number(x.score)||0,preview_only:true,commercial_eligible:false};
+   return {...x,title:x.title||x.catalog_title||x.catalog_id||'Catalog candidate',url:x.url||x.source_url||'',snippet,description:snippet,source:x.source||'Everything Hub Catalog Preview',origin:x.origin||'Everything Hub Catalog Preview',mediaType:mode==='news'?'news':(mediaMode||mode==='shopping'||mode==='places'||mode==='business'?'web':mode),score:Number(x.score)||0,preview_only:true,commercial_eligible:false};
   }).filter(x=>x.url);
-  const pageResults=(d.results||[]).map(x=>({...x,title:x.title||x.url,url:x.url,description:x.snippet||x.description||'',snippet:x.snippet||x.description||'',source:x.source||d.provider||'Everything Hub public search',origin:x.origin||d.source||'Everything Hub public search',mediaType:mode==='news'?'news':(mediaMode?'web':mode),score:Number(x.relevance??x.score)||0}));
+  const pageResults=(d.results||[]).map(x=>({...x,title:x.title||x.url,url:x.url,description:x.snippet||x.description||'',snippet:x.snippet||x.description||'',source:x.source||d.provider||'Everything Hub public search',origin:x.origin||d.source||'Everything Hub public search',mediaType:mode==='news'?'news':(mediaMode||mode==='shopping'||mode==='places'||mode==='business'?'web':mode),score:Number(x.relevance??x.score)||0}));
   let universalCatalogResults = [];
   if (page === 1 && window.EHUniversalCatalogSearch && typeof window.EHUniversalCatalogSearch.search === "function") {
    try {
@@ -1254,7 +1247,7 @@ form.addEventListener('submit',async e=>{
      description: record.description || "",
      source: [record.source, record.catalog_title].filter(Boolean).join(" · "),
      origin: "Everything Hub verified catalog index",
-     mediaType: mode === 'news' ? 'news' : (mediaMode ? 'web' : mode),
+     mediaType: mode === 'news' ? 'news' : (mediaMode || ['shopping','places','business'].includes(mode) ? 'web' : mode),
      score: Number(record.score) || 0,
      record_type: record.record_type,
      catalog_id: record.catalog_id,
