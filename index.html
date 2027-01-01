@@ -1751,5 +1751,18 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
  else mountHeroSearch();
 })();
 </script>
+
+<style id="everythinghub-authoritative-search-below-artwork">
+/* Final layout decision: preserve the approved artwork and put the usable search bar directly beneath it. */
+main>.hero .hero-art-wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow:visible!important}
+main>.hero .hero-art-wrap>.approved-master-art{order:0!important;display:block!important;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+main>.hero .hero-art-wrap>#search.hero-live-search{order:1!important;position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;display:flex!important;visibility:visible!important;opacity:1!important;z-index:12!important;width:min(760px,96%)!important;height:54px!important;min-height:54px!important;margin:14px auto 4px!important;padding:5px 7px 5px 17px!important;gap:8px!important;box-sizing:border-box!important;background:#fff!important;border:2px solid #b9e8c8!important;border-radius:999px!important;box-shadow:0 2px 9px #001b1226!important}
+main>.hero .hero-art-wrap>#search.hero-live-search input{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:100%!important;margin:0!important;padding:0 10px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#18372b!important;-webkit-text-fill-color:#18372b!important;font-size:16px!important;font-weight:500!important;opacity:1!important;visibility:visible!important}
+main>.hero .hero-art-wrap>#search.hero-live-search input::placeholder{color:#65776c!important;-webkit-text-fill-color:#65776c!important;opacity:1!important}
+main>.hero .hero-art-wrap>#search.hero-live-search button{display:block!important;flex:0 0 auto!important;width:auto!important;min-width:88px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0 18px!important;background:#168653!important;border:0!important;border-radius:999px!important;color:#fff!important;font-size:14px!important;font-weight:750!important;opacity:1!important;visibility:visible!important}
+main>.hero .hero-art-wrap>.eh-image-category-overlay,main>.hero .hero-art-wrap>nav.artwork-category-hotspots{position:absolute!important;left:3.7%!important;top:70.2%!important;width:92.6%!important;height:17.8%!important;z-index:20!important}
+@media(max-width:680px){main>.hero .hero-art-wrap>#search.hero-live-search{width:calc(100% - 16px)!important;height:50px!important;min-height:50px!important;margin:10px auto 3px!important;padding:4px 5px 4px 12px!important;gap:4px!important}main>.hero .hero-art-wrap>#search.hero-live-search input{font-size:14px!important;padding:0 5px!important}main>.hero .hero-art-wrap>#search.hero-live-search button{height:40px!important;min-height:40px!important;min-width:76px!important;padding:0 13px!important;font-size:12px!important}}
+</style>
+
 </body>
 </html>
