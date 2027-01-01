@@ -1173,7 +1173,12 @@ async function searchPublicSources(query,mode=selectedMode){
  if(mode==='images'||mode==='videos'){
   const mediaType=mode==='videos'?'video':'image',u=new URL(location.origin+'/api/media');u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
   const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);const d=await r.json();
-  return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true).map(x=>({...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',attributionRequired:x.attributionRequired,score:0}));
+  return (d.results||[])
+   .filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true||(mode==='videos'&&x.source==='Internet Archive'))
+   .map(x=>{
+    const previewAllowed=window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true;
+    return {...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,snippet:x.description||'',image:previewAllowed?(x.thumbnailUrl||x.imageUrl||''):'',video:previewAllowed?(x.videoUrl||''):'',source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',attributionRequired:x.attributionRequired,score:0};
+   });
  }
  if(mode==='news'){
   const u=new URL('/api/discover',location.origin);u.searchParams.set('q',query);const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub independent news '+r.status);const d=await r.json();return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
