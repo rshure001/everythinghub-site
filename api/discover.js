@@ -23,7 +23,7 @@ async function gdelt(query) {
   url.searchParams.set("sort", "HybridRel");
   const response = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": "EverythingHub/1.0" },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(6500),
   });
   if (!response.ok) throw new Error("GDELT HTTP " + response.status);
   const data = await response.json();
@@ -43,7 +43,7 @@ async function bing(query) {
       Accept: "application/rss+xml, application/xml, text/xml",
       "User-Agent": "Mozilla/5.0 (compatible; EverythingHub/1.0)",
     },
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(6500),
   });
   if (!response.ok) throw new Error("Bing RSS HTTP " + response.status);
   const xml = await response.text();
@@ -81,33 +81,33 @@ module.exports = async function handler(req, res) {
     business: "business OR economy OR markets news",
   };
   const searchQuery = topicMap[query.toLowerCase()] || query;
-  let firstError = "";
   try {
-    let results = await gdelt(searchQuery);
-    let provider = "GDELT";
-    if (!results.length) {
-      results = await bing(searchQuery);
-      provider = "Bing RSS fallback";
-    }
+    // Race independent free providers instead of waiting for GDELT to time out
+    // before starting Bing. Keep the entire serverless request below the
+    // default Hobby execution window.
+    const winner = await Promise.any([
+      gdelt(searchQuery).then((results) => {
+        if (!results.length) throw new Error("GDELT returned no stories");
+        return { results, provider: "GDELT" };
+      }),
+      bing(searchQuery).then((results) => {
+        if (!results.length) throw new Error("Bing RSS returned no stories");
+        return { results, provider: "Bing RSS fallback" };
+      }),
+    ]);
     return res.status(200).json({
-      query, results, count: results.length, provider,
-      independentOfSupabase: true, fallbackUsed: provider !== "GDELT",
+      query, results: winner.results, count: winner.results.length,
+      provider: winner.provider,
+      independentOfSupabase: true, fallbackUsed: winner.provider !== "GDELT",
     });
   } catch (error) {
-    firstError = String(error?.message || error).slice(0, 160);
-  }
-  try {
-    const results = await bing(searchQuery);
-    return res.status(200).json({
-      query, results, count: results.length, provider: "Bing RSS fallback",
-      independentOfSupabase: true, fallbackUsed: true,
-    });
-  } catch (error) {
+    const failures = Array.isArray(error?.errors)
+      ? error.errors.map((item) => String(item?.message || item)).join("; ")
+      : String(error?.message || error);
     return res.status(502).json({
       query, results: [], count: 0, provider: "GDELT + Bing RSS",
       independentOfSupabase: true,
-      error: firstError,
-      fallbackError: String(error?.message || error).slice(0, 160),
+      error: failures.slice(0, 300),
     });
   }
 };
