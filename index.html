@@ -1240,9 +1240,9 @@ form.addEventListener('submit',async e=>{
   const mediaMode=mode==='images'||mode==='videos'||mode==='news';
   const catalogResults=(page===1?(d.catalogResults||[]):[]).map(x=>{
    const snippet=x.snippet||x.description||'Candidate catalog preview; source terms and reuse rights have not been reviewed.';
-   return {...x,title:x.title||x.catalog_title||x.catalog_id||'Catalog candidate',url:x.url||x.source_url||'',snippet,description:snippet,source:x.source||'Everything Hub Catalog Preview',origin:x.origin||'Everything Hub Catalog Preview',mediaType:mediaMode?'web':mode,score:Number(x.score)||0,preview_only:true,commercial_eligible:false};
+   return {...x,title:x.title||x.catalog_title||x.catalog_id||'Catalog candidate',url:x.url||x.source_url||'',snippet,description:snippet,source:x.source||'Everything Hub Catalog Preview',origin:x.origin||'Everything Hub Catalog Preview',mediaType:mode==='news'?'news':(mediaMode?'web':mode),score:Number(x.score)||0,preview_only:true,commercial_eligible:false};
   }).filter(x=>x.url);
-  const pageResults=(d.results||[]).map(x=>({...x,title:x.title||x.url,url:x.url,description:x.snippet||x.description||'',snippet:x.snippet||x.description||'',source:x.source||d.provider||'Everything Hub public search',origin:x.origin||d.source||'Everything Hub public search',mediaType:mediaMode?'web':mode,score:Number(x.relevance??x.score)||0}));
+  const pageResults=(d.results||[]).map(x=>({...x,title:x.title||x.url,url:x.url,description:x.snippet||x.description||'',snippet:x.snippet||x.description||'',source:x.source||d.provider||'Everything Hub public search',origin:x.origin||d.source||'Everything Hub public search',mediaType:mode==='news'?'news':(mediaMode?'web':mode),score:Number(x.relevance??x.score)||0}));
   let universalCatalogResults = [];
   if (page === 1 && window.EHUniversalCatalogSearch && typeof window.EHUniversalCatalogSearch.search === "function") {
    try {
@@ -1254,7 +1254,7 @@ form.addEventListener('submit',async e=>{
      description: record.description || "",
      source: [record.source, record.catalog_title].filter(Boolean).join(" · "),
      origin: "Everything Hub verified catalog index",
-     mediaType: mediaMode ? "web" : mode,
+     mediaType: mode === 'news' ? 'news' : (mediaMode ? 'web' : mode),
      score: Number(record.score) || 0,
      record_type: record.record_type,
      catalog_id: record.catalog_id,
