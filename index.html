@@ -846,6 +846,15 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 .hero-art-wrap .artwork-category-hotspots button:nth-child(8){right:2.1%!important;top:54.8%!important}
 @media(max-width:680px){.hero-art-wrap .artwork-category-hotspots button{height:10.8%!important;border-radius:6px!important}}
 </style>
+<style id="remove-incorrect-octopus-artwork">
+/* Remove the incorrect octopus artwork; preserve the live search and all search lanes. */
+main>.hero>.hero-art-wrap{position:relative!important;display:block!important;width:min(100%,820px)!important;max-width:820px!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:14px auto 0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;line-height:normal!important}
+main>.hero>.hero-art-wrap>#search.hero-live-search{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;inset:auto!important;transform:none!important;display:flex!important;visibility:visible!important;opacity:1!important;z-index:5!important;width:min(94%,790px)!important;height:clamp(48px,7vw,68px)!important;min-height:48px!important;margin:0 auto!important;padding:5px 7px 5px 12px!important;gap:10px!important;box-sizing:border-box!important;border:2px solid #9cff72!important;border-radius:999px!important;background:linear-gradient(100deg,#fafffb,#f2fff4)!important;box-shadow:0 0 0 4px #49ff6a38,0 0 24px #38ff63b8!important}
+main>.hero>.hero-art-wrap>#search.hero-live-search input{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:100%!important;padding:0 8px!important;color:#12351f!important;font-size:clamp(13px,2vw,19px)!important}
+main>.hero>.hero-art-wrap>#search.hero-live-search button{display:block!important;flex:0 0 auto!important;min-width:88px!important;height:100%!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#078d4d,#19c95a)!important;color:white!important;font-size:clamp(13px,1.6vw,17px)!important}
+.approved-art-stage,.approved-master-art,.artwork-category-hotspots,.mascot,.octopus,.baby-mascot{display:none!important}
+.hero-live-search .baby-avatar,.baby-avatar:before,.baby-avatar::before{display:none!important;content:none!important}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -864,25 +873,15 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 <main>
 <section class="hero">
   <div class="hero-art-wrap">
-    <div class="approved-art-stage">
-    <img class="approved-master-art" src="https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/assets/everythinghub-approved.png" alt="Realistic emerald octopus with a glowing gold brain and eight detailed tentacles" />
-    <nav class="artwork-category-hotspots" aria-label="Explore Everything Hub categories">
-      <button type="button" data-mode="web" aria-label="Web search" title="Web search"></button>
-      <button type="button" data-mode="news" aria-label="News" title="News"></button>
-      <button type="button" data-mode="images" aria-label="Images" title="Images"></button>
-      <button type="button" data-mode="videos" aria-label="Videos" title="Videos"></button>
-      <button type="button" data-mode="shopping" aria-label="Shopping" title="Shopping"></button>
-      <button type="button" data-mode="places" aria-label="Places and maps" title="Places and maps"></button>
-      <button type="button" data-mode="business" aria-label="Business" title="Business"></button>
-      <button type="button" data-mode="research" aria-label="Research" title="Research"></button>
-    </nav>
+    
+    
+    
     <form class="search hero-live-search" id="search">
       
       <input id="q" type="text" inputmode="search" aria-label="Search Everything Hub" placeholder="Search Everything within reach…" autocomplete="off"   />
       <button type="submit"  >Search</button>
     </form>
-    </div>
-<div class="tagline">EVERYTHING HUB · EVERYTHING WITHIN REACH</div>
+    <div class="tagline">EVERYTHING HUB · EVERYTHING WITHIN REACH</div>
 <div class="featured-catalog" style="display:flex;justify-content:center;margin:14px auto 0">
  <a href="/cameras/" style="display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid #d5a052;border-radius:999px;background:#173a35;color:#fff8eb;text-decoration:none;font-weight:800">
   <span aria-hidden="true">📷</span><span>Explore the Cameras Catalog</span><span aria-hidden="true" style="color:#f2bf68">→</span>
