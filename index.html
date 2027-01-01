@@ -1012,7 +1012,7 @@ document.querySelectorAll('.artwork-category-hotspots button[data-mode]').forEac
 async function loadHomepageMedia(type, query, targetId){
  const target=document.getElementById(targetId);if(!target)return;
  try{
-  const url=new URL(functionEndpoint('everything-hub-media-search'));
+  const url=new URL(location.origin+'/api/media');
   url.searchParams.set('q',query);url.searchParams.set('type',type);
   const response=await fetch(url,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
   if(!response.ok)throw Error('Media feed '+response.status);
@@ -1171,7 +1171,7 @@ async function searchCrawlerIndex(query,offset=0,mode=selectedMode){
 }
 async function searchPublicSources(query,mode=selectedMode){
  if(mode==='images'||mode==='videos'){
-  const mediaType=mode==='videos'?'video':'image',u=new URL(functionEndpoint('everything-hub-media-search'));u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
+  const mediaType=mode==='videos'?'video':'image',u=new URL(location.origin+'/api/media');u.searchParams.set('q',query);u.searchParams.set('type',mediaType);
   const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub '+mediaType+' search '+r.status);const d=await r.json();
   return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true).map(x=>({...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',attributionRequired:x.attributionRequired,score:0}));
  }
