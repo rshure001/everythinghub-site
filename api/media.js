@@ -132,6 +132,10 @@ async function internetArchiveVideos(query) {
     const pageUrl = "https://archive.org/details/" + encodeURIComponent(identifier);
     const title = plain(doc.title || identifier);
     const description = plain(doc.description || "").slice(0, 320);
+    const stopWords = new Set(["the","and","for","with","from","into","about","what","where","when","how","best","top","latest","new","fresh"]);
+    const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 2 && !stopWords.has(term));
+    const searchable = (title + " " + description).toLowerCase();
+    if (terms.length && !terms.some((term) => searchable.includes(term))) return [];
     return [{
       title, pageUrl,
       imageUrl: "https://archive.org/services/img/" + encodeURIComponent(identifier),
