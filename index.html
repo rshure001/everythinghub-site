@@ -1058,7 +1058,7 @@ async function loadDiscoverFeed(topic='world'){
   business:'latest business news economy markets'
  };
  try{
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));
+  const u=new URL('/api/discover',location.origin);
   u.searchParams.set('q',queries[topic]||queries.world);
   const response=await fetch(u.toString(),{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'}});
   if(!response.ok)throw Error('Bing RSS discovery '+response.status);
@@ -1114,7 +1114,7 @@ async function loadDashboard(){
   }
  }
  const dm=document.getElementById('dashboardMarkets'),dmd=document.getElementById('dashboardMarketsDetail');if(dm)dm.textContent='Live market indexes';if(dmd)dmd.textContent=['NASDAQ','S&P 500','DOW'].map((x,i)=>x+' '+document.getElementById(['nasdaqValue','spValue','dowValue'][i]).textContent).join(' · ');
- try{const u=new URL(functionEndpoint('everything-hub-independent-search'));u.searchParams.set('q','latest world news today');const nr=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!nr.ok)throw Error('news');const nd=await nr.json();const list=document.getElementById('topNewsItems');if(list){const articles=(nd.results||[]).slice(0,5);list.innerHTML=articles.length?articles.map(a=>'<li><a target="_blank" rel="noopener noreferrer" href="'+safe(a.url)+'">'+esc(a.title||'Latest headline')+'</a><small>'+esc(a.source||host(a.url))+'</small></li>').join(''):'<li>Use News search for current headlines.</li>';}}catch{const list=document.getElementById('topNewsItems');if(list)list.innerHTML='<li>News feed temporarily unavailable. Select News to search current coverage.</li>';}
+ try{const u=new URL('/api/discover',location.origin);u.searchParams.set('q','latest world news today');const nr=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!nr.ok)throw Error('news');const nd=await nr.json();const list=document.getElementById('topNewsItems');if(list){const articles=(nd.results||[]).slice(0,5);list.innerHTML=articles.length?articles.map(a=>'<li><a target="_blank" rel="noopener noreferrer" href="'+safe(a.url)+'">'+esc(a.title||'Latest headline')+'</a><small>'+esc(a.source||host(a.url))+'</small></li>').join(''):'<li>Use News search for current headlines.</li>';}}catch{const list=document.getElementById('topNewsItems');if(list)list.innerHTML='<li>News feed temporarily unavailable. Select News to search current coverage.</li>';}
 }
 loadDashboard();
 
@@ -1176,7 +1176,7 @@ async function searchPublicSources(query,mode=selectedMode){
   return (d.results||[]).filter(x=>window.EHMediaPreviewPolicy?.isMediaPreviewAllowed(x)===true).map(x=>({...x,title:x.title||mediaType+' result',url:x.pageUrl||x.videoUrl||x.imageUrl,snippet:x.description||'',image:x.thumbnailUrl||x.imageUrl||'',video:x.videoUrl||'',source:x.source||d.provider||'Wikimedia Commons',mediaType,license:x.license||'',licenseUrl:x.licenseUrl||'',creator:x.creator||x.credit||'',credit:x.credit||'',attributionRequired:x.attributionRequired,score:0}));
  }
  if(mode==='news'){
-  const u=new URL(functionEndpoint('everything-hub-independent-search'));u.searchParams.set('q',query);const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub independent news '+r.status);const d=await r.json();return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
+  const u=new URL('/api/discover',location.origin);u.searchParams.set('q',query);const r=await fetch(u,{headers:{apikey:EH_PUBLIC_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Everything Hub independent news '+r.status);const d=await r.json();return (d.results||[]).filter(x=>x.title&&x.url).map(x=>({...x,mediaType:'news',source:x.source||host(x.url),image:'',score:0}));
  }
  if(mode==='research'){
   const u=new URL('https://api.openalex.org/works');u.searchParams.set('search',query);u.searchParams.set('per-page','20');u.searchParams.set('sort','relevance_score:desc');u.searchParams.set('select','id,doi,title,publication_year,authorships,primary_location,open_access,cited_by_count');const r=await fetch(u,{headers:{accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('OpenAlex research search '+r.status);const d=await r.json();
