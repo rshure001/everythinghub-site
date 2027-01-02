@@ -864,15 +864,14 @@ main>.eh-search-workspace #results p{color:#4d5156!important}
 <main>
 <section class="hero">
   <div class="hero-art-wrap">
-    <img class="approved-master-art" src="./assets/everythinghub-approved.png?v=9770d91de70b91d27d83a7c0e00bbc6a9d2e3143" alt="Original approved Everything Hub artwork: the large emerald octopus, glowing brain, eight category areas, search bar and Earth graphic." />
-    
-    
-    
-    <form class="search hero-live-search" id="search">
+    <div class="approved-art-stage">
+      <img class="approved-master-art" src="./assets/everythinghub-approved.png?v=9770d91de70b91d27d83a7c0e00bbc6a9d2e3143" alt="Original approved Everything Hub artwork: the large emerald octopus, glowing brain, eight category areas, search bar and Earth graphic." />
+      <form class="search hero-live-search" id="search">
       
       <input id="q" type="text" inputmode="search" aria-label="Search Everything Hub" placeholder="Search Everything within reach…" autocomplete="off"   />
       <button type="submit"  >Search</button>
     </form>
+    </div>
     <div class="tagline">EVERYTHING HUB · EVERYTHING WITHIN REACH</div>
 <div class="featured-catalog" style="display:flex;justify-content:center;margin:14px auto 0">
  <a href="/cameras/" style="display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid #d5a052;border-radius:999px;background:#173a35;color:#fff8eb;text-decoration:none;font-weight:800">
@@ -1724,14 +1723,13 @@ main>.eh-search-workspace .eh-mode.active{background:#123e31!important;color:#ca
 
 
 <script id="everythinghub-search-overlay-parent-fix">
-/* The live search form must be inside the artwork wrapper for its overlay CSS to apply. */
+/* Keep the live search form inside the approved artwork stage so overlay coordinates track the image. */
 (function(){
  function mountHeroSearch(){
-  const hero=document.querySelector('main > .hero');
-  const artWrap=hero?.querySelector('.hero-art-wrap');
-  const search=hero?.querySelector('#search.hero-live-search');
-  if(!artWrap||!search)return;
-  if(search.parentElement!==artWrap)artWrap.appendChild(search);
+  const stage=document.querySelector('main > .hero > .hero-art-wrap > .approved-art-stage');
+  const search=document.querySelector('main > .hero #search.hero-live-search');
+  if(!stage||!search)return;
+  if(search.parentElement!==stage)stage.appendChild(search);
   search.style.removeProperty('position');
   search.style.removeProperty('left');
   search.style.removeProperty('top');
