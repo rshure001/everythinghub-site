@@ -658,6 +658,15 @@ main{margin:8px auto 36px!important}
   .eh-modebar{scroll-padding-inline:10px}
 }
 
+
+/* Keep the approved artwork as the only homepage search interface. The search results
+   remain available below it; remove the duplicated secondary controls and empty prompt. */
+.eh-search-workspace .eh-results-topline,
+.eh-search-workspace .eh-search-heading,
+.eh-search-workspace .eh-modebar,
+.eh-search-workspace .eh-tools-row,
+.eh-search-workspace #results .eh-start-state{display:none!important}
+.eh-search-workspace{margin-top:0!important;padding-top:0!important}
 </style><link rel="canonical" href="https://everythinghub.ink/"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="website"><meta property="og:title" content="Everything Hub — Everything within reach"><meta property="og:description" content="Search the web, discover pictures and videos, explore places, businesses, news, shopping and research."><meta property="og:url" content="https://everythinghub.ink/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Everything Hub","url":"https://everythinghub.ink/","description":"A broad search and discovery engine for web pages, images, videos, news, places, businesses, shopping and research.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://everythinghub.ink/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <!-- Responsive layout repair: preserve approved artwork and search behavior. -->
 <style id="everythinghub-responsive-repair">
