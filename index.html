@@ -880,6 +880,87 @@ main>.divisions{display:none!important}
  .eh-search-workspace #results{padding:8px 4px 12px!important}
 }
 </style>
+
+<style id="everythinghub-master-art-exact-layout-20270102">
+/* Render the approved 709x406 master artwork as the complete homepage hero.
+   The only interactive overlay is the transparent search control and category hotspots. */
+header{display:none!important}
+main{width:100%!important;max-width:none!important;margin:0 auto 40px!important;padding:0 12px!important}
+.hero{
+  width:100%!important;max-width:none!important;margin:0 auto!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+.hero:before{display:none!important}
+.hero-art-wrap{
+  position:relative!important;isolation:isolate!important;
+  width:min(100%,709px)!important;max-width:709px!important;
+  margin:0 auto!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;line-height:0!important;
+}
+.hero-art-wrap>.approved-art-stage{
+  position:relative!important;display:block!important;width:100%!important;
+  height:auto!important;aspect-ratio:709/406!important;overflow:hidden!important;
+}
+.hero-art-wrap .approved-master-art{
+  display:block!important;width:100%!important;height:100%!important;
+  aspect-ratio:709/406!important;object-fit:contain!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+/* Align the real search input over the printed search slot in the master PNG. */
+.hero-art-wrap .hero-live-search{
+  position:absolute!important;left:29.7%!important;top:43.6%!important;
+  transform:none!important;width:41.0%!important;height:7.2%!important;
+  min-height:0!important;margin:0!important;padding:0!important;gap:0!important;
+  display:flex!important;align-items:stretch!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;z-index:40!important;overflow:hidden!important;
+}
+.hero-art-wrap .hero-live-search input{
+  display:block!important;flex:1 1 80%!important;width:80%!important;min-width:0!important;
+  height:100%!important;margin:0!important;padding:0 3%!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#173b28!important;font-size:clamp(9px,1.35vw,14px)!important;
+}
+.hero-art-wrap .hero-live-search input::placeholder{color:transparent!important;opacity:0!important}
+.hero-art-wrap .hero-live-search button{
+  flex:0 0 20%!important;width:20%!important;min-width:0!important;
+  height:100%!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:transparent!important;font-size:0!important;
+}
+.hero-art-wrap .artwork-category-hotspots{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:35!important;pointer-events:none!important;
+}
+.hero-art-wrap .artwork-category-hotspots button{
+  position:absolute!important;display:block!important;width:25.5%!important;height:10.8%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;
+  background:transparent!important;opacity:.01!important;cursor:pointer!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(1){left:2.1%!important;top:18.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(2){left:2.1%!important;top:30.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(3){left:2.1%!important;top:42.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(4){left:2.1%!important;top:54.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(5){right:2.1%!important;top:18.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(6){right:2.1%!important;top:30.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(7){right:2.1%!important;top:42.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:nth-child(8){right:2.1%!important;top:54.8%!important}
+.hero-art-wrap .artwork-category-hotspots button:focus-visible{
+  opacity:.18!important;outline:2px solid #b6ff43!important;outline-offset:-2px!important;
+  background:#b6ff4320!important;
+}
+.hero>.tagline,.hero>.featured-catalog{display:none!important}
+@media(max-width:680px){
+  main{padding:0 5px!important;margin-top:0!important}
+  .hero-art-wrap{width:100%!important}
+  .hero-art-wrap .hero-live-search{left:29.7%!important;top:43.6%!important;width:41%!important;height:7.2%!important}
+  .hero-art-wrap .hero-live-search input{font-size:9px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
