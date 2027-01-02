@@ -980,7 +980,7 @@ main{width:100%!important;max-width:none!important;margin:0 auto 40px!important;
 <section class="hero">
   <div class="hero-art-wrap">
     <div class="approved-art-stage">
-      <img class="approved-master-art" src="https://raw.githubusercontent.com/rshure001/EverythingHub-Crawler/main/assets/everythinghub-approved.png" alt="Original approved Everything Hub master artwork." />
+      <img class="approved-master-art" src="https://everythinghub-search-engine-4x25f8.v2.appdeploy.ai/resources/everythinghub-approved-octopus.png" alt="Original approved Everything Hub master artwork." />
       <form class="search hero-live-search" id="search">
         <input id="q" type="text" inputmode="search" aria-label="Search Everything Hub" placeholder="Search Everything within reach…" autocomplete="off" />
         <button type="submit">Search</button>
@@ -2060,6 +2060,84 @@ main>.hero>.tagline{display:none!important}
 .eh-search-workspace{margin:0 auto!important;padding:0!important;border:0!important;
  background:transparent!important;box-shadow:none!important;min-height:0!important}
 .eh-search-workspace #results{min-height:0!important;margin:0 auto!important;padding:0!important}
+</style>
+
+
+<style id="everythinghub-authoritative-octopus-master-20270102">
+/* Authoritative artwork is the vertical approved master already stored in the existing EverythingHub AppDeploy app. Never substitute the older wide PNG. */
+main>.hero>.hero-art-wrap{width:100%!important;max-width:100%!important;margin:0 auto!important;padding:0!important}
+main>.hero>.hero-art-wrap>.approved-art-stage{
+ position:relative!important;display:block!important;width:100%!important;
+ height:auto!important;min-height:0!important;aspect-ratio:auto!important;
+ overflow:visible!important;line-height:0!important;
+}
+main>.hero>.hero-art-wrap>.approved-art-stage>.approved-master-art{
+ display:block!important;position:relative!important;inset:auto!important;
+ width:100%!important;height:auto!important;max-width:100%!important;
+ max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;
+ object-position:top center!important;margin:0!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+/* Real search form is a transparent hit area over the artwork's printed search field. */
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search{
+ position:absolute!important;left:3.5%!important;top:49.5%!important;
+ width:93%!important;height:10%!important;min-height:0!important;
+ display:flex!important;align-items:center!important;z-index:40!important;
+ margin:0!important;padding:0!important;gap:0!important;
+ border:0!important;border-radius:999px!important;background:transparent!important;
+ box-shadow:none!important;opacity:1!important;visibility:visible!important;
+}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search input{
+ display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;
+ height:100%!important;margin:0!important;padding:0 13%!important;
+ border:0!important;border-radius:999px!important;outline:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#173326!important;-webkit-text-fill-color:#173326!important;
+ font:600 clamp(11px,2.3vw,16px)/1 Arial,sans-serif!important;
+}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search input::placeholder{
+ color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important;
+}
+main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search button{
+ display:block!important;flex:0 0 14%!important;width:14%!important;height:100%!important;
+ min-width:0!important;margin:0!important;padding:0!important;border:0!important;
+ border-radius:999px!important;background:transparent!important;
+ box-shadow:none!important;color:transparent!important;font-size:0!important;
+}
+/* Eight invisible but working category hit areas align to the eight printed tiles. */
+main>.hero>.hero-art-wrap>.artwork-category-hotspots{
+ position:absolute!important;left:6%!important;top:62%!important;
+ width:88%!important;height:22%!important;display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:5%!important;
+ margin:0!important;padding:0!important;z-index:41!important;
+ pointer-events:none!important;opacity:1!important;visibility:visible!important;
+}
+main>.hero>.hero-art-wrap>.artwork-category-hotspots button{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;
+ background:transparent!important;box-shadow:none!important;color:transparent!important;
+ opacity:.01!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+main>.hero>.hero-art-wrap>.artwork-category-hotspots button:focus-visible{
+ opacity:.18!important;outline:2px solid #b6ff43!important;outline-offset:-2px!important;
+ background:#b6ff4320!important;
+}
+main>.hero>.tagline,main>.hero>.featured-catalog{display:none!important}
+.eh-search-workspace .eh-results-topline,
+.eh-search-workspace .eh-search-heading,
+.eh-search-workspace .eh-modebar,
+.eh-search-workspace .eh-tools-row,
+.eh-search-workspace #results .eh-start-state,
+main>.divisions,main>.seo-directory{display:none!important}
+.eh-search-workspace{margin:0 auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.eh-search-workspace #results{min-height:0!important;margin:0 auto!important;padding:0!important}
+@media(max-width:700px){
+ main>.hero>.hero-art-wrap{width:100%!important}
+ main>.hero>.hero-art-wrap>.approved-art-stage>#search.hero-live-search{left:3.5%!important;top:49.5%!important;width:93%!important;height:10%!important}
+ main>.hero>.hero-art-wrap>.artwork-category-hotspots{left:6%!important;top:62%!important;width:88%!important;height:22%!important}
+}
 </style>
 
 </body>
