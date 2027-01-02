@@ -3,24 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07100d">
 <title>Everything Hub — Everything Within Reach</title>
-<meta name="description" content="Everything within reach. Search and explore."><meta name="theme-color" content="#ffffff">
+<meta name="description" content="Search and explore the web, videos, images, news, shopping, learning, resources, and local places.">
+<link rel="canonical" href="https://everythinghub.ink/">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#14251d;font:16px system-ui,sans-serif}
-main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(12px,3vw,32px) 12px 40px}
-.art{width:min(709px,100%);height:auto;display:block}
-.search{width:min(620px,92%);display:flex;gap:8px;margin:-2px auto 22px;position:relative;z-index:2}
-input{flex:1;min-width:0;padding:14px 16px;border:1px solid #b7c8bd;border-radius:999px;font:inherit}
-button{padding:0 22px;border:0;border-radius:999px;background:#168653;color:white;font-weight:700}
-.note{color:#66756c;font-size:12px;margin-top:14px}
-@media(max-width:520px){.search{width:96%}button{padding:0 15px}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#07100d;color:#f5fff5;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:clamp(8px,2vw,24px)}
+main{width:min(1120px,100%)}
+.artwork{position:relative;width:100%;line-height:0;isolation:isolate}
+.artwork img{display:block;width:100%;height:auto}
+.hotspot{position:absolute;display:block;z-index:2;border-radius:999px;background:transparent;outline-offset:2px}
+.hotspot:focus-visible{outline:3px solid #fff}
+.left{left:1.5%;width:25.5%;height:11%;}.right{right:1.5%;width:25.5%;height:11%}
+.row1{top:18.5%}.row2{top:31.5%}.row3{top:44.5%}.row4{top:57.5%}
+.search{position:absolute;z-index:3;left:30.5%;top:43.2%;width:41%;height:9%;display:flex;align-items:center;gap:0;margin:0;border:2px solid #caff9b;border-radius:999px;background:rgba(246,255,237,.97);box-shadow:0 0 12px #9dff6caa;padding:2px 3px 2px 12px;line-height:normal}
+.search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#14251d;font-size:clamp(10px,1.8vw,18px);padding:5px 3px}
+.search button{height:100%;border:0;border-radius:999px;background:#163d2b;color:white;font-weight:750;padding:0 clamp(8px,1.8vw,20px);font-size:clamp(10px,1.6vw,16px);cursor:pointer}
+.search button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:520px){body{padding:0}.search{border-width:1px;padding-left:6px}.search input{font-size:10px}.search button{font-size:10px;padding:0 7px}}
 </style>
 </head>
-<body><main>
-<img class="art" src="https://everythinghub-search-engine-4x25f8.v2.appdeploy.ai/resources/everythinghub-approved-master.png" alt="Everything Hub approved homepage artwork">
-<form class="search" action="https://www.google.com/search" method="get" target="_blank">
-<input name="q" aria-label="Search the web" placeholder="Search everything...">
+<body>
+<main>
+<section class="artwork" aria-label="Everything Hub homepage">
+<img src="./assets/everythinghub-approved.png" alt="Approved Everything Hub homepage artwork with eight category areas and a central search bar." width="689" height="406" fetchpriority="high">
+<form class="search" action="https://www.google.com/search" method="get" role="search" aria-label="Search the web">
+<input name="q" type="search" placeholder="Search Everything..." aria-label="Search Everything" autocomplete="off">
 <button type="submit">Search</button>
 </form>
-<div class="note">Everything Within Reach</div>
-</main></body></html>
+<a class="hotspot left row1" href="https://www.google.com/search?q=web+search" aria-label="Web Search"></a>
+<a class="hotspot left row2" href="https://www.google.com/search?q=videos" aria-label="Video Hub"></a>
+<a class="hotspot left row3" href="https://www.google.com/search?tbm=isch&q=images" aria-label="Images"></a>
+<a class="hotspot left row4" href="https://www.google.com/search?q=news" aria-label="News"></a>
+<a class="hotspot right row1" href="https://www.google.com/search?q=shopping" aria-label="Shopping"></a>
+<a class="hotspot right row2" href="https://www.google.com/search?q=learning" aria-label="Learning"></a>
+<a class="hotspot right row3" href="https://www.google.com/search?q=resources" aria-label="Resources"></a>
+<a class="hotspot right row4" href="https://www.google.com/maps" aria-label="Local and Travel"></a>
+</section>
+</main>
+</body>
+</html>
